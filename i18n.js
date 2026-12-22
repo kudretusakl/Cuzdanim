@@ -90,6 +90,35 @@ const I18N = {
     invalidEmail: "Geçerli bir e-posta gir",
     pwShort: "Şifre en az 4 karakter",
     pwMismatch: "Şifreler eşleşmiyor",
+    onb1Title: "Hoş Geldin! 👋",
+    onb1Text:
+      'Cüzdanım\'a hoş geldin! Bu kısa tanıtımda uygulamanın temel özelliklerini adım adım göstereceğiz. Sıkılırsan "Atla" butonuyla çıkabilirsin.',
+    onb2Title: "12 Para Birimi 💰",
+    onb2Text:
+      "Türk Lirası, dolar, euro, altın (gram, çeyrek, yarım, tam, ons), gümüş, Bitcoin ve Ethereum destekleniyor. Kurlar otomatik güncellenir.",
+    onb3Title: "İşlem Ekleme ➕",
+    onb3Text:
+      "Gelir, gider veya transfer ekleyebilirsin. Her işleme kategori, ödeme yöntemi, tarih, not ve etiket ekleyebilirsin.",
+    onb4Title: "Çoklu Cüzdan 🏦",
+    onb4Text:
+      "Nakit, banka, kredi kartı gibi farklı cüzdanlar oluştur. Her cüzdanın kendi bakiyesi var. Cüzdanlar arası transfer yapabilirsin.",
+    onb5Title: "Grafikler ve Bütçe 📊",
+    onb5Text:
+      "Bakiyelerini pasta grafikte gör, son 30 günün gelir/giderini takip et. Aylık, haftalık, yıllık bütçe limitleri koy.",
+    onb6Title: "Alarmlar ve Bildirimler 🔔",
+    onb6Text:
+      'Kur alarmı koy (örn: "dolar 40 TL olunca uyar"). Bütçeni aştığında veya fatura zamanı geldiğinde bildirim al.',
+    onb7Title: "Abonelik ve Faturalar 🔄",
+    onb7Text:
+      "Netflix, Spotify gibi düzenli ödemeleri ve elektrik, su gibi faturaları takip et. Ne zaman ödemen gerektiğini hatırlatsın.",
+    onb8Title: "Hazırsın! 🎯",
+    onb8Text:
+      "Artık her şeyi biliyorsun. İlk işlemini ekleyerek başla! Ayarlar'dan istediğin zaman bu tanıtımı tekrar açabilirsin.",
+    onbSkip: "Atla",
+    onbPrev: "← Geri",
+    onbNext: "İleri →",
+    onbFinish: "Başlayalım! 🚀",
+    replayTour: "Tanıtımı Tekrar Aç",
   },
   en: {
     loginTitle: "Sign in to your account",
@@ -182,6 +211,35 @@ const I18N = {
     invalidEmail: "Enter a valid email",
     pwShort: "Password must be at least 4 characters",
     pwMismatch: "Passwords do not match",
+    onb1Title: "Welcome! 👋",
+    onb1Text:
+      "Welcome to Cüzdanım! This short tour will show you the main features step by step. You can skip anytime with the Skip button.",
+    onb2Title: "12 Currencies 💰",
+    onb2Text:
+      "Turkish Lira, dollar, euro, gold (gram, quarter, half, full, ounce), silver, Bitcoin and Ethereum are supported. Rates update automatically.",
+    onb3Title: "Adding Transactions ➕",
+    onb3Text:
+      "Add income, expense or transfer. Each transaction can have a category, payment method, date, note and tags.",
+    onb4Title: "Multiple Wallets 🏦",
+    onb4Text:
+      "Create different wallets like cash, bank, credit card. Each wallet has its own balance. Transfer between wallets.",
+    onb5Title: "Charts & Budget 📊",
+    onb5Text:
+      "See your balances in a pie chart, track your income/expense for the last 30 days. Set monthly, weekly, yearly budget limits.",
+    onb6Title: "Alarms & Notifications 🔔",
+    onb6Text:
+      'Set rate alarms (e.g. "alert when dollar hits 40 TL"). Get notified when you exceed budget or when bills are due.',
+    onb7Title: "Subscriptions & Bills 🔄",
+    onb7Text:
+      "Track regular payments like Netflix, Spotify, and bills like electricity, water. Get reminded when to pay.",
+    onb8Title: "You're Ready! 🎯",
+    onb8Text:
+      "You know everything now. Start by adding your first transaction! You can replay this tour anytime in Settings.",
+    onbSkip: "Skip",
+    onbPrev: "← Back",
+    onbNext: "Next →",
+    onbFinish: "Let's go! 🚀",
+    replayTour: "Replay Tour",
   },
 };
 let currentLang = localStorage.getItem("cuzdanim_lang") || "tr";

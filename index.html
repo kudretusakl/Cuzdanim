@@ -651,6 +651,16 @@
               aria-label="Yıllık bütçe"
             />
           </div>
+          <div class="info-row">
+            <span data-i18n="replayTour">Tanıtımı Tekrar Aç</span
+            ><button
+              type="button"
+              class="mini-btn"
+              onclick="replayOnboarding()"
+            >
+              ▶️ Başlat
+            </button>
+          </div>
         </div>
 
         <div class="card">
@@ -1393,6 +1403,7 @@
     <div id="toast" role="status" aria-live="polite"></div>
     <script src="db.js"></script>
     <script src="notifications.js"></script>
+    <script src="onboarding.js"></script>
     <script src="i18n.js"></script>
     <script src="accounts.js"></script>
     <script src="store.js"></script>

@@ -238,7 +238,7 @@
     const sess = getSession();
     if (sess && sess.user) {
       user = sess.user;
-      await enterApp();
+      await enterApp(false);
     } else {
       showLogin();
     }
@@ -273,10 +273,17 @@
     applyI18n();
   }
 
-  async function enterApp() {
+  async function enterApp(isNewUser = false) {
     Store.setUser(user.email);
     await loadUserData();
     await migrateIfNeeded();
+
+    if (isNewUser) {
+      settings.onboardingDone = false;
+    } else if (settings.onboardingDone === undefined) {
+      settings.onboardingDone = true;
+    }
+
     $("loginScreen").style.display = "none";
     $("app").style.display = "block";
     showSkeleton();
@@ -308,6 +315,17 @@
     render();
     fetchRates();
     checkBillsDue();
+
+    if (!settings.onboardingDone) {
+      setTimeout(() => {
+        if (typeof Onboarding !== "undefined") {
+          Onboarding.start(async (completed) => {
+            settings.onboardingDone = true;
+            await saveUserData();
+          });
+        }
+      }, 600);
+    }
   }
 
   function fillCurSelects() {
@@ -462,7 +480,7 @@
         }
         user = r.user;
         setSession(user, rem);
-        await enterApp();
+        await enterApp(true);
       } else {
         $("overlayText").textContent = "Giriş yapılıyor...";
         $("loginOverlay").classList.add("show");
@@ -474,7 +492,7 @@
         }
         user = r.user;
         setSession(user, rem);
-        await enterApp();
+        await enterApp(false);
       }
     } finally {
       btn.disabled = false;
@@ -2655,5 +2673,13 @@ ${
     setupSwipeToDelete();
     setupPullToRefresh();
   }
+
+  window.replayOnboarding = function () {
+    if (typeof Onboarding === "undefined") return;
+    Onboarding.start(async (completed) => {
+      settings.onboardingDone = true;
+      await saveUserData();
+    });
+  };
   init();
 })();
