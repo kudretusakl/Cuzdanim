@@ -1465,3 +1465,137 @@ select:focus:not(:focus-visible) {
   opacity: 1;
   box-shadow: 0 0 0 2px var(--primary);
 }
+/* ============ 4B: PULL TO REFRESH ============ */
+.ptr-indicator {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  transition: height 0.25s ease;
+  z-index: 45;
+  pointer-events: none;
+}
+.ptr-indicator.show {
+  height: 48px;
+}
+.ptr-indicator.spin::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-right: 8px;
+}
+.ptr-indicator.spin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ============ 4B: SWIPE TO DELETE ============ */
+.tx-wrap {
+  position: relative;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.tx-wrap .tx {
+  margin-bottom: 0;
+  position: relative;
+  z-index: 2;
+  will-change: transform;
+  touch-action: pan-y;
+}
+.tx-swipe-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 80px;
+  background: var(--red);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  border-radius: 0 12px 12px 0;
+  font-size: 22px;
+  cursor: pointer;
+}
+.tx-swipe-bg:active {
+  opacity: 0.8;
+}
+
+/* ============ 4B: SKELETON ============ */
+.skeleton-box {
+  background: linear-gradient(
+    90deg,
+    var(--card2) 25%,
+    var(--border) 50%,
+    var(--card2) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton 1.5s infinite;
+  border-radius: 8px;
+}
+@keyframes skeleton {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+.sk-hero {
+  height: 110px;
+  border-radius: 20px;
+  margin-bottom: 14px;
+}
+.sk-row {
+  height: 52px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+.sk-line {
+  height: 14px;
+  width: 60%;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+/* ============ 4B: HAPTIC FEEDBACK (visual) ============ */
+.btn.haptic,
+.mini-btn.haptic,
+.tx-swipe-bg.haptic {
+  animation: hapticPulse 0.15s ease;
+}
+@keyframes hapticPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.95);
+  }
+}
+
+/* ============ 4B: KEYBOARD FOCUS ENHANCEMENT ============ */
+.tx-act:focus-visible,
+.mini-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 8px;
+}

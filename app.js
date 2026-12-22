@@ -233,6 +233,8 @@
     await DB.open();
     await Rates.load();
     applyI18n();
+    setupGestures();
+    setupKeyboard();
     const sess = getSession();
     if (sess && sess.user) {
       user = sess.user;
@@ -277,6 +279,7 @@
     await migrateIfNeeded();
     $("loginScreen").style.display = "none";
     $("app").style.display = "block";
+    showSkeleton();
     if (!settings.themeUserSet) {
       settings.theme =
         window.matchMedia &&
@@ -873,43 +876,59 @@
     el.innerHTML = txs
       .slice(-3)
       .reverse()
-      .map((tx) => txHTML(tx, false))
+      .map((tx) => txHTML(tx, true))
       .join("");
   }
 
   function txHTML(tx, act) {
+    let inner;
     if (tx.type === "transfer") {
       const fromW = wallets.find((w) => w.id === tx.fromWalletId),
         toW = wallets.find((w) => w.id === tx.toWalletId);
-      return `<div class="tx"><div class="tx-left"><div class="tx-cur">↔ Transfer</div><div class="tx-type">${fromW ? WALLET_TYPES[fromW.type] + " " + esc(fromW.name) : "?"} → ${toW ? WALLET_TYPES[toW.type] + " " + esc(toW.name) : "?"}</div>${tx.note ? `<div class="tx-note">📝 ${esc(tx.note)}</div>` : ""}<div class="tx-type">${tx.date || "—"}</div></div><div class="tx-right"><div class="tx-amt-g">${fmt(tx.fromAmt)} ${SYM[tx.fromCur]}</div><div class="tx-transfer-arrow">→ ${fmt(tx.toAmt)} ${SYM[tx.toCur]}</div>${act ? `<div class="tx-actions"><button class="tx-act" data-del="${tx.id}">🗑️</button></div>` : ""}</div></div>`;
-    }
-    const sign = tx.type === "in" ? "+" : "−",
-      cls = tx.type === "in" ? "tx-amt-g" : "tx-amt-r";
-    const r = Rates.get(),
-      rv = tx.rate || r[tx.cur] || 1,
-      tl = tx.amt * rv;
-    const rs =
-      tx.cur === "TRY"
-        ? ""
-        : `<div class="tx-rate">1${SYM[tx.cur]}=${rv.toFixed(2)}₺ → ${fmt(tl)}₺</div>`;
-    const ns = tx.note ? `<div class="tx-note">📝 ${esc(tx.note)}</div>` : "";
-    const w = wallets.find((x) => x.id === tx.walletId);
-    const wstr = w
-      ? `<span class="tx-cat">${WALLET_TYPES[w.type] || "📦"} ${esc(w.name)}</span>`
-      : "";
-    const pm = paymentMethods.find((x) => x.id === tx.paymentMethodId);
-    const pms = pm
-      ? `<span class="tx-cat">${pm.icon || "💳"} ${esc(pm.name)}</span>`
-      : "";
-    const tgs =
-      tx.tags && tx.tags.length
-        ? `<div class="tx-tags">${tx.tags.map((g) => `<span class="tag-chip">#${esc(g)}</span>`).join("")}</div>`
+      inner = `<div class="tx-left"><div class="tx-cur">↔ Transfer</div><div class="tx-type">${fromW ? WALLET_TYPES[fromW.type] + " " + esc(fromW.name) : "?"} → ${toW ? WALLET_TYPES[toW.type] + " " + esc(toW.name) : "?"}</div>${tx.note ? `<div class="tx-note">📝 ${esc(tx.note)}</div>` : ""}<div class="tx-type">${tx.date || "—"}</div></div><div class="tx-right"><div class="tx-amt-g">${fmt(tx.fromAmt)} ${SYM[tx.fromCur]}</div><div class="tx-transfer-arrow">→ ${fmt(tx.toAmt)} ${SYM[tx.toCur]}</div>${act ? `<div class="tx-actions"><button class="tx-act" data-del="${tx.id}">🗑️</button></div>` : ""}</div>`;
+    } else {
+      const sign = tx.type === "in" ? "+" : "−",
+        cls = tx.type === "in" ? "tx-amt-g" : "tx-amt-r";
+      const r = Rates.get(),
+        rv = tx.rate || r[tx.cur] || 1,
+        tl = tx.amt * rv;
+      const rs =
+        tx.cur === "TRY"
+          ? ""
+          : `<div class="tx-rate">1${SYM[tx.cur]}=${rv.toFixed(2)}₺ → ${fmt(tl)}₺</div>`;
+      const ns = tx.note ? `<div class="tx-note">📝 ${esc(tx.note)}</div>` : "";
+      const w = wallets.find((x) => x.id === tx.walletId);
+      const wstr = w
+        ? `<span class="tx-cat">${WALLET_TYPES[w.type] || "📦"} ${esc(w.name)}</span>`
         : "";
-    const acts = act
-      ? `<div class="tx-actions"><button class="tx-act" data-edit="${tx.id}">✏️</button><button class="tx-act" data-del="${tx.id}">🗑️</button></div>`
+      const pm = paymentMethods.find((x) => x.id === tx.paymentMethodId);
+      const pms = pm
+        ? `<span class="tx-cat">${pm.icon || "💳"} ${esc(pm.name)}</span>`
+        : "";
+      const tgs =
+        tx.tags && tx.tags.length
+          ? `<div class="tx-tags">${tx.tags.map((g) => `<span class="tag-chip">#${esc(g)}</span>`).join("")}</div>`
+          : "";
+      const acts = act
+        ? `<div class="tx-actions"><button class="tx-act" data-edit="${tx.id}">✏️</button><button class="tx-act" data-del="${tx.id}">🗑️</button></div>`
+        : "";
+      inner = `<div class="tx-left"><div class="tx-cur">${LBL[tx.cur]} ${tx.cat ? `<span class="tx-cat">${esc(tx.cat)}</span>` : ""} ${wstr} ${pms}</div><div class="tx-type">${tx.type === "in" ? "Gelir" : "Gider"} · ${tx.date || "—"}</div>${ns}${tgs}${rs}</div><div class="tx-right"><div class="${cls}">${sign}${fmt(tx.amt)} ${SYM[tx.cur]}</div>${acts}</div>`;
+    }
+
+    const swipeBg = act
+      ? `<div class="tx-swipe-bg" data-swipe-del="${tx.id}" onclick="hapticDel('${tx.id}')">🗑️</div>`
       : "";
-    return `<div class="tx"><div class="tx-left"><div class="tx-cur">${LBL[tx.cur]} ${tx.cat ? `<span class="tx-cat">${esc(tx.cat)}</span>` : ""} ${wstr} ${pms}</div><div class="tx-type">${tx.type === "in" ? "Gelir" : "Gider"} · ${tx.date || "—"}</div>${ns}${tgs}${rs}</div><div class="tx-right"><div class="${cls}">${sign}${fmt(tx.amt)} ${SYM[tx.cur]}</div>${acts}</div></div>`;
+    return `<div class="tx-wrap">${swipeBg}<div class="tx" data-tx-id="${tx.id}">${inner}</div></div>`;
   }
+
+  // Swipe'dan gelen silme — find index by id
+  window.hapticDel = function (id) {
+    const i = txs.findIndex((tx) => tx.id === id);
+    if (i >= 0) {
+      haptic(15);
+      delTx(i);
+    }
+  };
 
   function renderTxList() {
     const q = ($("searchInput").value || "").toLowerCase().trim(),
@@ -1646,6 +1665,7 @@
     }
     await saveUserData();
     render();
+    haptic(10);
     Notify.toast(`${added} işlem eklendi`, "success");
   };
 
@@ -2391,6 +2411,249 @@ ${
       w.document.close();
     } else Notify.toast("Popup engellendi, izin ver", "error");
   };
+  // ============ 4B: HAPTIC ============
+  function haptic(ms = 10) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(ms);
+    } catch (e) {}
+  }
 
+  // ============ 4B: SWIPE TO DELETE ============
+  function setupSwipeToDelete() {
+    let activeWrap = null,
+      startX = 0,
+      startY = 0,
+      currentX = 0,
+      isDragging = false;
+    const SWIPE_THRESHOLD = 80;
+
+    document.addEventListener(
+      "touchstart",
+      (e) => {
+        const wrap = e.target.closest(".tx-wrap");
+        if (!wrap) {
+          if (activeWrap) {
+            closeSwipe(activeWrap);
+            activeWrap = null;
+          }
+          return;
+        }
+        if (activeWrap && activeWrap !== wrap) {
+          closeSwipe(activeWrap);
+          activeWrap = null;
+        }
+        const touch = e.touches[0];
+        startX = touch.clientX;
+        startY = touch.clientY;
+        currentX = 0;
+        isDragging = false;
+        wrap._txEl = wrap.querySelector(".tx");
+      },
+      { passive: true },
+    );
+
+    document.addEventListener(
+      "touchmove",
+      (e) => {
+        const wrap = e.target.closest(".tx-wrap");
+        if (!wrap || !wrap._txEl) return;
+        const touch = e.touches[0];
+        const dx = touch.clientX - startX;
+        const dy = touch.clientY - startY;
+
+        // Yatay hareket dikeyden fazlaysa swipe başlat
+        if (!isDragging && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
+          isDragging = true;
+        }
+
+        if (isDragging) {
+          e.preventDefault();
+          // Sola kaydırma: -80px'e kadar
+          const offset = Math.max(-SWIPE_THRESHOLD, Math.min(0, dx));
+          wrap._txEl.style.transition = "none";
+          wrap._txEl.style.transform = `translateX(${offset}px)`;
+          currentX = offset;
+        }
+      },
+      { passive: false },
+    );
+
+    document.addEventListener(
+      "touchend",
+      (e) => {
+        const wrap = e.target.closest(".tx-wrap");
+        if (!wrap || !wrap._txEl) return;
+        if (!isDragging) return;
+
+        if (currentX < -SWIPE_THRESHOLD / 2) {
+          // Açık kal
+          wrap._txEl.style.transition = "transform .2s";
+          wrap._txEl.style.transform = `translateX(-${SWIPE_THRESHOLD}px)`;
+          activeWrap = wrap;
+        } else {
+          // Kapat
+          closeSwipe(wrap);
+        }
+        isDragging = false;
+        currentX = 0;
+      },
+      { passive: true },
+    );
+
+    function closeSwipe(wrap) {
+      if (!wrap || !wrap._txEl) return;
+      wrap._txEl.style.transition = "transform .2s";
+      wrap._txEl.style.transform = "translateX(0)";
+    }
+
+    // Boşluğa tıklayınca açık swipe'ı kapat
+    document.addEventListener(
+      "touchstart",
+      (e) => {
+        if (activeWrap && !e.target.closest(".tx-wrap")) {
+          closeSwipe(activeWrap);
+          activeWrap = null;
+        }
+      },
+      { passive: true },
+    );
+  }
+
+  // ============ 4B: PULL TO REFRESH ============
+  function setupPullToRefresh() {
+    let startY = 0,
+      pulling = false,
+      distance = 0;
+    const MAX_PULL = 120;
+    const THRESHOLD = 80;
+    const ptr = $("ptr"),
+      ptrText = $("ptrText");
+
+    document.addEventListener(
+      "touchstart",
+      (e) => {
+        if (window.scrollY > 0) return;
+        const page = document.querySelector(".page.active");
+        if (!page) return;
+        startY = e.touches[0].clientY;
+        pulling = true;
+        distance = 0;
+      },
+      { passive: true },
+    );
+
+    document.addEventListener(
+      "touchmove",
+      (e) => {
+        if (!pulling) return;
+        const dy = e.touches[0].clientY - startY;
+        if (dy <= 0) {
+          if (ptr.classList.contains("show")) {
+            ptr.classList.remove("show", "spin");
+          }
+          return;
+        }
+        distance = Math.min(MAX_PULL, dy);
+        const h = Math.min(MAX_PULL * 0.4, distance * 0.4);
+        if (ptr) {
+          ptr.style.height = h + "px";
+          ptr.classList.add("show");
+          if (distance >= THRESHOLD) {
+            ptr.classList.add("spin");
+            if (ptrText)
+              ptrText.textContent = t("refreshing") || "Bırak ve yenile";
+          } else {
+            ptr.classList.remove("spin");
+            if (ptrText) ptrText.textContent = t("pullDown") || "Aşağı çek";
+          }
+        }
+      },
+      { passive: true },
+    );
+
+    document.addEventListener(
+      "touchend",
+      (e) => {
+        if (!pulling) return;
+        const shouldRefresh = distance >= THRESHOLD;
+        if (ptr) {
+          ptr.classList.remove("spin");
+          if (ptrText)
+            ptrText.textContent = t("refreshing") || "Yenileniyor...";
+          if (shouldRefresh) {
+            ptr.classList.add("spin");
+            ptr.style.height = "48px";
+            setTimeout(async () => {
+              try {
+                await fetchRates(true);
+              } catch (e) {}
+              setTimeout(() => {
+                if (ptr) {
+                  ptr.style.height = "";
+                  ptr.classList.remove("show", "spin");
+                }
+              }, 300);
+            }, 600);
+          } else {
+            ptr.style.height = "";
+            ptr.classList.remove("show");
+          }
+        }
+        pulling = false;
+        distance = 0;
+      },
+      { passive: true },
+    );
+  }
+
+  // ============ 4B: SKELETON LOADING ============
+  function showSkeleton() {
+    const el = $("page-anasayfa");
+    if (!el) return;
+    const orig = el.innerHTML;
+    el.dataset._orig = orig;
+    el.innerHTML = `
+<div class="skeleton-box sk-hero"></div>
+<div class="card">
+<div class="skeleton-box sk-line" style="margin-bottom:12px"></div>
+<div class="skeleton-box sk-row"></div>
+<div class="skeleton-box sk-row"></div>
+<div class="skeleton-box sk-row"></div>
+</div>
+<div class="card">
+<div class="skeleton-box sk-line"></div>
+</div>
+`;
+    setTimeout(() => {
+      if (el.dataset._orig) {
+        el.innerHTML = el.dataset._orig;
+        delete el.dataset._orig;
+        render();
+      }
+    }, 450);
+  }
+
+  // ============ 4B: KEYBOARD NAV ============
+  function setupKeyboard() {
+    // Alt navigasyon için sayı kısayolları (1-4)
+    document.addEventListener("keydown", (e) => {
+      if (
+        e.target.tagName === "INPUT" ||
+        e.target.tagName === "TEXTAREA" ||
+        e.target.tagName === "SELECT"
+      )
+        return;
+      if (e.key === "1" && user) nav("anasayfa");
+      else if (e.key === "2" && user) nav("gecmis");
+      else if (e.key === "3" && user) nav("hareketler");
+      else if (e.key === "4" && user) nav("hesabim");
+    });
+  }
+
+  // ============ 4B: SETUP GESTURES ============
+  function setupGestures() {
+    setupSwipeToDelete();
+    setupPullToRefresh();
+  }
   init();
 })();
