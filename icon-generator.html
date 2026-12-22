@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İkon Üretici - Cüzdanım</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0a12;
+            color: #f0f0f8;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        p {
+            color: #8a8aa0;
+            font-size: 14px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: #171722;
+            border: 1px solid #2a2a3d;
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .preview {
+            width: 100%;
+            aspect-ratio: 1;
+            background: #0a0a12;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            padding: 12px;
+        }
+
+        .preview img {
+            max-width: 100%;
+            max-height: 100%;
+            display: block;
+        }
+
+        .label {
+            font-size: 13px;
+            color: #8a8aa0;
+            margin-bottom: 8px;
+        }
+
+        .size {
+            font-size: 11px;
+            color: #6366f1;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        button {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: wait;
+        }
+
+        .note {
+            background: #171722;
+            border: 1px solid #2a2a3d;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 13px;
+            color: #8a8aa0;
+            line-height: 1.7;
+        }
+
+        .note strong {
+            color: #10b981;
+        }
+
+        code {
+            background: #1f1f2e;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #a5b4fc;
+        }
+
+        #status {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #10b981;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        #status.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🖼️ İkon Üretici</h1>
+    <p>Aşağıdaki butonlara tıklayarak PNG ikonları indir. Sonra bu dosyaları <code>cuzdanim/</code> klasörüne
+        (index.html'in yanına) at.</p>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="note">
+        <strong>Gereken dosyalar:</strong><br>
+        <code>icon-180.png</code> → iOS ana ekran simgesi (apple-touch-icon)<br>
+        <code>icon-192.png</code> → Android/PWA ikon<br>
+        <code>icon-512.png</code> → PWA büyük ikon (splash screen için)<br><br>
+        <strong>Nasıl kullanılır:</strong> İndir → aynı klasöre koy → index.html'i yenile. Hepsi bu!<br><br>
+        <strong>Not:</strong> Bu sayfayı test etmek için sadece aç ve tıkla, kurulum gerekmez.
+    </div>
+
+    <div id="status"></div>
+
+    <script>
+        // İkon SVG'si (icon.svg ile aynı)
+        const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="50%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="coinEdgeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="coinFaceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="104" height="104" rx="30" fill="url(#bgGrad)"/>
+  <path d="M8 38 Q8 8 38 8 L90 8 Q120 8 120 38 L120 44 Q120 34 110 34 L10 34 Q8 34 8 38 Z" fill="white" opacity="0.18"/>
+  <path d="M 82 44 C 77 32, 68 27, 56 27 C 39 27, 28 40, 28 60 C 28 80, 39 93, 56 93 C 68 93, 77 88, 82 76" fill="none" stroke="white" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="90" cy="92" r="19" fill="url(#coinEdgeGrad)"/>
+  <circle cx="90" cy="90" r="17" fill="url(#coinFaceGrad)"/>
+  <circle cx="90" cy="90" r="13" fill="none" stroke="#92400e" stroke-width="1" opacity="0.4"/>
+  <text x="90" y="97" text-anchor="middle" font-size="20" font-weight="900" fill="#78350f" font-family="-apple-system, Arial, sans-serif">₺</text>
+</svg>`;
+
+        const SIZES = [
+            { size: 180, name: 'icon-180.png', desc: 'iOS ana ekran' },
+            { size: 192, name: 'icon-192.png', desc: 'Android/PWA' },
+            { size: 512, name: 'icon-512.png', desc: 'PWA splash' }
+        ];
+
+        const svgDataUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(SVG)));
+
+        // Kartları oluştur
+        const grid = document.getElementById('grid');
+        SIZES.forEach(({ size, name, desc }) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+    <div class="preview"><img src="${svgDataUrl}" alt="${size}"></div>
+    <div class="label">${desc}</div>
+    <div class="size">${size}×${size} · ${name}</div>
+    <button data-size="${size}" data-name="${name}">İndir</button>
+  `;
+            grid.appendChild(card);
+        });
+
+        // İndirme işlemi
+        grid.querySelectorAll('button').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const size = parseInt(btn.dataset.size, 10);
+                const name = btn.dataset.name;
+                btn.disabled = true;
+                btn.textContent = 'Üretiliyor...';
+
+                try {
+                    const blob = await renderIcon(size);
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = name;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+                    showStatus(`✅ ${name} indirildi`);
+                    btn.textContent = '✓ İndirildi';
+                    setTimeout(() => {
+                        btn.textContent = 'Tekrar İndir';
+                        btn.disabled = false;
+                    }, 1500);
+                } catch (e) {
+                    showStatus(`❌ Hata: ${e.message}`);
+                    btn.textContent = 'İndir';
+                    btn.disabled = false;
+                }
+            });
+        });
+
+        // SVG → PNG
+        function renderIcon(size) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, size, size);
+
+                    canvas.toBlob((blob) => {
+                        if (blob) resolve(blob);
+                        else reject(new Error('Canvas blob oluşturulamadı'));
+                    }, 'image/png');
+                };
+
+                img.onerror = () => reject(new Error('SVG yüklenemedi'));
+
+                // Data URL ile yükle (CORS sorunu olmasın)
+                img.src = svgDataUrl;
+            });
+        }
+
+        function showStatus(msg) {
+            const el = document.getElementById('status');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 2000);
+        }
+    </script>
+</body>
+
+</html>
