@@ -1,533 +1,1399 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#6366f1">
-    <link rel="manifest" href="manifest.json">
-    <link rel="icon" href="icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="icon-180.png">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
+    />
+    <meta name="theme-color" content="#6366f1" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
     <title>Cüzdanım</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-
-<body>
-
-    <div id="loginScreen">
-        <div class="logo-wrap">
-            <svg class="logo-svg" viewBox="0 0 120 120">
-                <defs>
-                    <linearGradient id="lb" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0" stop-color="#818cf8" />
-                        <stop offset=".5" stop-color="#a855f7" />
-                        <stop offset="1" stop-color="#ec4899" />
-                    </linearGradient>
-                    <linearGradient id="ce" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0" stop-color="#fbbf24" />
-                        <stop offset="1" stop-color="#b45309" />
-                    </linearGradient>
-                    <linearGradient id="cf" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0" stop-color="#fef3c7" />
-                        <stop offset="1" stop-color="#f59e0b" />
-                    </linearGradient>
-                </defs>
-                <rect x="8" y="8" width="104" height="104" rx="30" fill="url(#lb)" />
-                <path d="M8 38Q8 8 38 8L90 8Q120 8 120 38L120 44Q120 34 110 34L10 34Q8 34 8 38Z" fill="white"
-                    opacity=".18" />
-                <path d="M82 44C77 32 68 27 56 27C39 27 28 40 28 60C28 80 39 93 56 93C68 93 77 88 82 76" fill="none"
-                    stroke="white" stroke-width="11" stroke-linecap="round" />
-                <circle cx="90" cy="92" r="19" fill="url(#ce)" />
-                <circle cx="90" cy="90" r="17" fill="url(#cf)" />
-                <text x="90" y="97" text-anchor="middle" font-size="20" font-weight="900" fill="#78350f">₺</text>
-            </svg>
-        </div>
-        <div class="app-title">Cüzdanım</div>
-        <div class="app-sub" id="loginSub">Hesabına giriş yap</div>
-
-        <div id="loginTabs">
-            <button type="button" class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Giriş</button>
-            <button type="button" class="tab-btn" id="tabRegister" onclick="switchTab('register')">Kayıt Ol</button>
-        </div>
-
-        <input type="email" id="loginEmail" class="login-input" placeholder="E-posta" autocomplete="email"
-            inputmode="email">
-        <input type="password" id="loginPassword" class="login-input" placeholder="Şifre"
-            autocomplete="current-password">
-        <input type="password" id="loginPassword2" class="login-input hidden" placeholder="Şifre (tekrar)"
-            autocomplete="new-password">
-
-        <div id="registerExtra" class="hidden"
-            style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:0">
-            <select id="secQInput" class="login-input" style="max-width:none">
-                <option value="">Güvenlik sorusu (opsiyonel)</option>
-                <option value="İlk evcil hayvanının adı?">İlk evcil hayvanının adı?</option>
-                <option value="Doğduğun şehir?">Doğduğun şehir?</option>
-                <option value="Annenin kızlık soyadı?">Annenin kızlık soyadı?</option>
-                <option value="İlk okulunun adı?">İlk okulunun adı?</option>
-            </select>
-            <input type="text" id="secAInput" class="login-input" style="max-width:none" placeholder="Güvenlik cevabı">
-        </div>
-
-        <label class="checkbox-row" id="rememberRow">
-            <input type="checkbox" id="rememberMe" checked>
-            <span>Beni 30 gün hatırla</span>
-        </label>
-
-        <button type="button" class="login-btn login-btn-primary" id="loginSubmit" onclick="handleSubmit()">Giriş
-            Yap</button>
-        <button type="button" class="link-btn" id="forgotLink" onclick="openReset()">Şifremi unuttum</button>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="loginScreen" role="main" aria-label="Giriş ekranı">
+      <div class="logo-wrap" aria-hidden="true">
+        <svg class="logo-svg" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="lb" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#818cf8" />
+              <stop offset=".5" stop-color="#a855f7" />
+              <stop offset="1" stop-color="#ec4899" />
+            </linearGradient>
+            <linearGradient id="ce" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fbbf24" />
+              <stop offset="1" stop-color="#b45309" />
+            </linearGradient>
+            <linearGradient id="cf" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fef3c7" />
+              <stop offset="1" stop-color="#f59e0b" />
+            </linearGradient>
+          </defs>
+          <rect x="8" y="8" width="104" height="104" rx="30" fill="url(#lb)" />
+          <path
+            d="M8 38Q8 8 38 8L90 8Q120 8 120 38L120 44Q120 34 110 34L10 34Q8 34 8 38Z"
+            fill="white"
+            opacity=".18"
+          />
+          <path
+            d="M82 44C77 32 68 27 56 27C39 27 28 40 28 60C28 80 39 93 56 93C68 93 77 88 82 76"
+            fill="none"
+            stroke="white"
+            stroke-width="11"
+            stroke-linecap="round"
+          />
+          <circle cx="90" cy="92" r="19" fill="url(#ce)" />
+          <circle cx="90" cy="90" r="17" fill="url(#cf)" />
+          <text
+            x="90"
+            y="97"
+            text-anchor="middle"
+            font-size="20"
+            font-weight="900"
+            fill="#78350f"
+          >
+            ₺
+          </text>
+        </svg>
+      </div>
+      <div class="app-title" data-i18n="appTitle">Cüzdanım</div>
+      <div class="app-sub" id="loginSub" data-i18n="loginTitle">
+        Hesabına giriş yap
+      </div>
+      <div id="loginTabs" role="tablist">
+        <button
+          type="button"
+          class="tab-btn active"
+          id="tabLogin"
+          onclick="switchTab('login')"
+          role="tab"
+          aria-selected="true"
+          data-i18n="tabLogin"
+        >
+          Giriş
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          id="tabRegister"
+          onclick="switchTab('register')"
+          role="tab"
+          aria-selected="false"
+          data-i18n="tabRegister"
+        >
+          Kayıt Ol
+        </button>
+      </div>
+      <input
+        type="email"
+        id="loginEmail"
+        class="login-input"
+        placeholder="E-posta"
+        autocomplete="email"
+        inputmode="email"
+        aria-label="E-posta"
+      />
+      <input
+        type="password"
+        id="loginPassword"
+        class="login-input"
+        placeholder="Şifre"
+        autocomplete="current-password"
+        aria-label="Şifre"
+      />
+      <input
+        type="password"
+        id="loginPassword2"
+        class="login-input hidden"
+        placeholder="Şifre (tekrar)"
+        autocomplete="new-password"
+        aria-label="Şifre tekrar"
+      />
+      <div
+        id="registerExtra"
+        class="hidden"
+        style="
+          width: 100%;
+          max-width: 340px;
+          display: flex;
+          flex-direction: column;
+          gap: 0;
+        "
+      >
+        <select
+          id="secQInput"
+          class="login-input"
+          style="max-width: none"
+          aria-label="Güvenlik sorusu"
+        >
+          <option value="">Güvenlik sorusu (opsiyonel)</option>
+          <option value="İlk evcil hayvanının adı?">
+            İlk evcil hayvanının adı?
+          </option>
+          <option value="Doğduğun şehir?">Doğduğun şehir?</option>
+          <option value="Annenin kızlık soyadı?">Annenin kızlık soyadı?</option>
+          <option value="İlk okulunun adı?">İlk okulunun adı?</option>
+        </select>
+        <input
+          type="text"
+          id="secAInput"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Güvenlik cevabı"
+          aria-label="Güvenlik cevabı"
+        />
+      </div>
+      <label class="checkbox-row" id="rememberRow"
+        ><input type="checkbox" id="rememberMe" checked /><span
+          >Beni 30 gün hatırla</span
+        ></label
+      >
+      <button
+        type="button"
+        class="login-btn login-btn-primary"
+        id="loginSubmit"
+        onclick="handleSubmit()"
+        data-i18n="loginBtn"
+      >
+        Giriş Yap
+      </button>
+      <button
+        type="button"
+        class="link-btn"
+        id="forgotLink"
+        onclick="openReset()"
+        data-i18n="forgotPw"
+      >
+        Şifremi unuttum
+      </button>
     </div>
 
-    <div id="loginOverlay">
-        <div class="spinner"></div>
-        <div class="overlay-text" id="overlayText">Yükleniyor...</div>
+    <div id="loginOverlay" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <div class="overlay-text" id="overlayText">Yükleniyor...</div>
     </div>
 
-    <div id="app">
-        <header>
-            <div class="header-left">
-                <svg class="header-logo" viewBox="0 0 120 120">
-                    <defs>
-                        <linearGradient id="hl" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0" stop-color="#818cf8" />
-                            <stop offset="1" stop-color="#ec4899" />
-                        </linearGradient>
-                    </defs>
-                    <rect x="8" y="8" width="104" height="104" rx="30" fill="url(#hl)" />
-                    <path d="M82 44C77 32 68 27 56 27C39 27 28 40 28 60C28 80 39 93 56 93C68 93 77 88 82 76" fill="none"
-                        stroke="white" stroke-width="11" stroke-linecap="round" />
-                </svg>
-                <h1 id="pageTitle">Ana Sayfa</h1>
-            </div>
-            <div class="rate-badge" id="rateInfo"><span class="spinner-sm"></span></div>
-        </header>
-
-        <!-- ANA SAYFA -->
-        <div class="page active" id="page-anasayfa">
-            <div class="wallet-chips" id="walletChips"></div>
-
-            <div class="balance-hero">
-                <div class="hero-label" id="heroLabel">TOPLAM BAKİYE</div>
-                <div class="hero-value" id="totalTL">0,00 ₺</div>
-            </div>
-
-            <div class="card">
-                <div class="section-title">Bakiyeler</div>
-                <div id="balances"></div>
-            </div>
-
-            <div class="card">
-                <div class="section-title">Yeni İşlem</div>
-                <div class="type-toggle">
-                    <button type="button" class="type-btn active" data-type="in" onclick="setTxType('in')">+
-                        Gelir</button>
-                    <button type="button" class="type-btn" data-type="out" onclick="setTxType('out')">− Gider</button>
-                </div>
-                <div class="form-row">
-                    <select id="walletSel"></select>
-                    <select id="curSel">
-                        <option value="TRY">₺ TL</option>
-                        <option value="USD">$ USD</option>
-                        <option value="EUR">€ EUR</option>
-                        <option value="GBP">£ GBP</option>
-                        <option value="GOLD">Altın (gr)</option>
-                        <option value="SILVER">Gümüş (gr)</option>
-                    </select>
-                </div>
-                <div class="form-row">
-                    <input type="number" id="amtIn" placeholder="Miktar" inputmode="decimal" step="any" min="0">
-                    <select id="catSel"></select>
-                </div>
-                <div class="form-row">
-                    <select id="payMethodSel"></select>
-                    <input type="date" id="dateIn">
-                </div>
-                <div class="form-row">
-                    <input type="text" id="noteIn" placeholder="Not (opsiyonel)" maxlength="80">
-                </div>
-                <div class="form-row">
-                    <input type="text" id="tagsIn" placeholder="Etiketler (virgülle: tatil, acil)" maxlength="120">
-                </div>
-                <button type="button" class="btn btn-primary" id="addBtn" onclick="addTx()">İşlemi Ekle</button>
-            </div>
-
-            <div class="card">
-                <div class="section-title">Son İşlemler</div>
-                <div id="lastTx"></div>
-            </div>
+    <div id="app" role="application">
+      <header role="banner">
+        <div class="header-left">
+          <svg class="header-logo" viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <linearGradient id="hl" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#818cf8" />
+                <stop offset="1" stop-color="#ec4899" />
+              </linearGradient>
+            </defs>
+            <rect
+              x="8"
+              y="8"
+              width="104"
+              height="104"
+              rx="30"
+              fill="url(#hl)"
+            />
+            <path
+              d="M82 44C77 32 68 27 56 27C39 27 28 40 28 60C28 80 39 93 56 93C68 93 77 88 82 76"
+              fill="none"
+              stroke="white"
+              stroke-width="11"
+              stroke-linecap="round"
+            />
+          </svg>
+          <h1 id="pageTitle" aria-live="polite">Ana Sayfa</h1>
         </div>
-
-        <!-- GEÇMİŞ -->
-        <div class="page" id="page-gecmis">
-            <div class="card">
-                <input type="text" id="searchInput" class="search-box" placeholder="🔍 Ara..."
-                    oninput="resetAndRender()">
-                <div class="form-row">
-                    <select id="filterType" onchange="resetAndRender()">
-                        <option value="">Tümü</option>
-                        <option value="in">Sadece Gelir</option>
-                        <option value="out">Sadece Gider</option>
-                    </select>
-                    <select id="filterWallet" onchange="resetAndRender()">
-                        <option value="">Tüm Cüzdanlar</option>
-                    </select>
-                </div>
-                <div class="form-row">
-                    <select id="filterTag" onchange="resetAndRender()">
-                        <option value="">Tüm Etiketler</option>
-                    </select>
-                    <select id="sortBy" onchange="render()">
-                        <option value="date_desc">En yeni</option>
-                        <option value="date_asc">En eski</option>
-                        <option value="amt_desc">En yüksek</option>
-                        <option value="amt_asc">En düşük</option>
-                    </select>
-                </div>
-                <div class="form-row">
-                    <input type="date" id="dateFrom" onchange="resetAndRender()">
-                    <input type="date" id="dateTo" onchange="resetAndRender()">
-                </div>
-                <div id="txList"></div>
-                <button type="button" class="btn btn-more" id="loadMoreBtn" onclick="loadMore()"
-                    style="display:none">Daha fazla</button>
-            </div>
+        <div
+          class="rate-badge"
+          id="rateInfo"
+          role="button"
+          tabindex="0"
+          aria-label="Kur bilgisi ve geçmişi"
+        >
+          <span class="spinner-sm"></span>
         </div>
+      </header>
 
-        <!-- HAREKETLERİM -->
-        <div class="page" id="page-hareketler">
-            <div class="stat-grid">
-                <div class="stat-box">
-                    <div class="stat-label">Toplam Gelir</div>
-                    <div class="stat-val g" id="statIn">0 ₺</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-label">Toplam Gider</div>
-                    <div class="stat-val r" id="statOut">0 ₺</div>
-                </div>
-            </div>
-            <div class="card">
-                <div class="section-title">Para Birimi Dağılımı</div>
-                <div id="chart" class="chart-wrap"></div>
-            </div>
-            <div class="card">
-                <div class="section-title">Bütçe</div>
-                <div class="budget-row"><span>Bu Ay</span><span id="budgetMonthLbl"></span></div>
-                <div class="budget-bar">
-                    <div id="budgetFillM" class="budget-fill"></div>
-                </div>
-                <div class="budget-row" style="margin-top:12px"><span>Bu Hafta</span><span id="budgetWeekLbl"></span>
-                </div>
-                <div class="budget-bar">
-                    <div id="budgetFillW" class="budget-fill"></div>
-                </div>
-                <div class="budget-row" style="margin-top:12px"><span>Bu Yıl</span><span id="budgetYearLbl"></span>
-                </div>
-                <div class="budget-bar">
-                    <div id="budgetFillY" class="budget-fill"></div>
-                </div>
-            </div>
-            <div class="card">
-                <div class="section-title">Kategori Dağılımı</div>
-                <div id="catBreakdown"></div>
-            </div>
-            <div class="card">
-                <div class="section-title">Tasarruf Hedefleri</div>
-                <div id="goalsList"></div>
-                <button type="button" class="btn btn-primary" onclick="addGoal()">+ Hedef Ekle</button>
-            </div>
+      <div class="page active" id="page-anasayfa" role="tabpanel">
+        <div
+          class="wallet-chips"
+          id="walletChips"
+          role="tablist"
+          aria-label="Cüzdan seçici"
+        ></div>
+        <div class="balance-hero">
+          <div class="hero-label" id="heroLabel" data-i18n="totalBalance">
+            TOPLAM BAKİYE
+          </div>
+          <div class="hero-value" id="totalTL">0,00 ₺</div>
         </div>
-
-        <!-- HESABIM -->
-        <div class="page" id="page-hesabim">
-            <div class="card">
-                <div class="profile-card">
-                    <div class="avatar" id="userAvatar">K</div>
-                    <div style="flex:1">
-                        <div class="profile-name" id="userName">Kullanıcı</div>
-                        <div class="profile-email" id="userEmail">—</div>
-                    </div>
-                    <button type="button" class="mini-btn" onclick="editName()">✏️</button>
-                </div>
-                <div class="info-row"><span>Kayıt</span><span id="userSince">—</span></div>
-            </div>
-
-            <div class="card">
-                <div class="section-title">Cüzdanlar</div>
-                <div id="walletsList"></div>
-                <button type="button" class="btn btn-primary" onclick="addWallet()">+ Cüzdan Ekle</button>
-            </div>
-
-            <div class="card">
-                <div class="section-title">Ödeme Yöntemleri</div>
-                <div id="paymentMethodsList"></div>
-                <button type="button" class="btn btn-primary" onclick="addPaymentMethod()">+ Ödeme Yöntemi Ekle</button>
-            </div>
-
-            <div class="card">
-                <div class="section-title">Ayarlar</div>
-                <div class="info-row"><span>Tema</span><button type="button" class="mini-btn" onclick="toggleTheme()"
-                        id="themeBtn">🌙 Koyu</button></div>
-                <div class="info-row"><span>Aylık Bütçe</span><input type="number" class="mini-input" id="budgetMonth"
-                        onchange="saveBudgets()"></div>
-                <div class="info-row"><span>Haftalık Bütçe</span><input type="number" class="mini-input" id="budgetWeek"
-                        onchange="saveBudgets()"></div>
-                <div class="info-row"><span>Yıllık Bütçe</span><input type="number" class="mini-input" id="budgetYear"
-                        onchange="saveBudgets()"></div>
-            </div>
-
-            <div class="card">
-                <div class="section-title">Kur Alarmları</div>
-                <div id="alarmsList"></div>
-                <button type="button" class="btn btn-primary" onclick="addAlarm()">+ Alarm Ekle</button>
-            </div>
-
-            <div class="card">
-                <div class="section-title">Tekrarlayan İşlemler</div>
-                <div id="recurringList"></div>
-                <button type="button" class="btn btn-primary" onclick="addRecurring()">+ Tekrarlayan Ekle</button>
-                <button type="button" class="btn btn-in" onclick="applyRecurring()" style="margin-top:8px">Bu Ay
-                    Uygula</button>
-            </div>
-
-            <div class="card">
-                <div class="section-title">Bildirim</div>
-                <div class="info-row"><span>Tarayıcı bildirimleri</span><button type="button" class="mini-btn"
-                        onclick="askNotifications()" id="notifyBtn">İzin Ver</button></div>
-            </div>
-
-            <div class="card">
-                <div class="section-title">Yedekleme</div>
-                <div class="btn-row" style="margin-bottom:8px">
-                    <button type="button" class="btn btn-in" onclick="exportJSON()">JSON</button>
-                    <button type="button" class="btn btn-in" onclick="exportCSV()">CSV</button>
-                </div>
-                <button type="button" class="btn btn-out" onclick="document.getElementById('importFile').click()">📤
-                    Yedek Yükle</button>
-                <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)">
-            </div>
-
-            <div class="card">
-                <div class="section-title">Hesap</div>
-                <button type="button" class="mini-btn" style="width:100%;margin-bottom:8px;padding:12px"
-                    onclick="changePassword()">🔒 Şifre Değiştir</button>
-                <button type="button" class="mini-btn" style="width:100%;padding:12px;color:var(--red)"
-                    onclick="deleteAccount()">🗑️ Hesabı Sil</button>
-            </div>
-
-            <button type="button" class="logout-btn" onclick="logout()">Çıkış Yap</button>
+        <div class="card">
+          <div class="section-title" data-i18n="balances">Bakiyeler</div>
+          <div id="balances"></div>
         </div>
-
-        <nav class="bottom-nav">
-            <button type="button" class="nav-item active" data-page="anasayfa" onclick="nav('anasayfa')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                    <polyline points="9 22 9 12 15 12 15 22" />
-                </svg>
-                <span>Ana Sayfa</span>
+        <div class="card">
+          <div class="section-title" data-i18n="newTx">Yeni İşlem</div>
+          <div class="type-toggle">
+            <button
+              type="button"
+              class="type-btn active"
+              data-type="in"
+              onclick="setTxType('in')"
+              data-i18n="income"
+            >
+              + Gelir
             </button>
-            <button type="button" class="nav-item" data-page="gecmis" onclick="nav('gecmis')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10" />
-                    <polyline points="12 6 12 12 16 14" />
-                </svg>
-                <span>Geçmiş</span>
+            <button
+              type="button"
+              class="type-btn"
+              data-type="out"
+              onclick="setTxType('out')"
+              data-i18n="expense"
+            >
+              − Gider
             </button>
-            <button type="button" class="nav-item" data-page="hareketler" onclick="nav('hareketler')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="18" y1="20" x2="18" y2="10" />
-                    <line x1="12" y1="20" x2="12" y2="4" />
-                    <line x1="6" y1="20" x2="6" y2="14" />
-                </svg>
-                <span>Hareketlerim</span>
+            <button
+              type="button"
+              class="type-btn"
+              data-type="transfer"
+              onclick="setTxType('transfer')"
+              data-i18n="transfer"
+            >
+              ↔ Transfer
             </button>
-            <button type="button" class="nav-item" data-page="hesabim" onclick="nav('hesabim')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                    <circle cx="12" cy="7" r="4" />
-                </svg>
-                <span>Hesabım</span>
+          </div>
+          <div id="txFormNormal">
+            <div class="form-row">
+              <select id="walletSel" aria-label="Cüzdan"></select
+              ><select id="curSel" aria-label="Para birimi"></select>
+            </div>
+            <div class="form-row">
+              <input
+                type="number"
+                id="amtIn"
+                placeholder="Miktar"
+                inputmode="decimal"
+                step="any"
+                min="0"
+                aria-label="Miktar"
+              /><select id="catSel" aria-label="Kategori"></select>
+            </div>
+            <div class="form-row">
+              <select id="payMethodSel" aria-label="Ödeme yöntemi"></select
+              ><input type="date" id="dateIn" aria-label="Tarih" />
+            </div>
+            <div class="form-row">
+              <input
+                type="text"
+                id="noteIn"
+                placeholder="Not (opsiyonel)"
+                maxlength="80"
+                aria-label="Not"
+              />
+            </div>
+            <div class="form-row">
+              <input
+                type="text"
+                id="tagsIn"
+                placeholder="Etiketler (virgülle)"
+                maxlength="120"
+                aria-label="Etiketler"
+              />
+            </div>
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="addBtn"
+              onclick="addTx()"
+              data-i18n="addTxBtn"
+            >
+              İşlemi Ekle
             </button>
-        </nav>
-    </div>
-
-    <!-- EDIT TX -->
-    <div id="editModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-title">İşlemi Düzenle</div>
-            <select id="editCur" class="login-input" style="max-width:none">
-                <option value="TRY">₺ TL</option>
-                <option value="USD">$ USD</option>
-                <option value="EUR">€ EUR</option>
-                <option value="GBP">£ GBP</option>
-                <option value="GOLD">Altın (gr)</option>
-                <option value="SILVER">Gümüş (gr)</option>
-            </select>
-            <input type="number" id="editAmt" class="login-input" style="max-width:none" placeholder="Miktar" step="any"
-                min="0">
-            <select id="editType" class="login-input" style="max-width:none" onchange="fillEditCats()">
-                <option value="in">Gelir</option>
-                <option value="out">Gider</option>
-            </select>
-            <select id="editCat" class="login-input" style="max-width:none"></select>
-            <select id="editWallet" class="login-input" style="max-width:none"></select>
-            <select id="editPayMethod" class="login-input" style="max-width:none"></select>
-            <input type="date" id="editDate" class="login-input" style="max-width:none">
-            <input type="text" id="editNote" class="login-input" style="max-width:none" placeholder="Not"
-                maxlength="80">
-            <input type="text" id="editTags" class="login-input" style="max-width:none"
-                placeholder="Etiketler (virgülle)" maxlength="120">
-            <div class="btn-row">
-                <button type="button" class="btn btn-out" onclick="closeEdit()">İptal</button>
-                <button type="button" class="btn btn-in" onclick="saveEdit()">Kaydet</button>
+          </div>
+          <div id="txFormTransfer" style="display: none">
+            <div class="form-row">
+              <select id="trFromWallet" aria-label="Kaynak cüzdan"></select
+              ><select id="trToWallet" aria-label="Hedef cüzdan"></select>
             </div>
-        </div>
-    </div>
-
-    <!-- GOAL -->
-    <div id="goalModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-title">Tasarruf Hedefi</div>
-            <input type="text" id="goalName" class="login-input" style="max-width:none" placeholder="Hedef adı"
-                maxlength="40">
-            <input type="number" id="goalTarget" class="login-input" style="max-width:none"
-                placeholder="Hedef tutar (₺)" step="any" min="0">
-            <input type="number" id="goalCurrent" class="login-input" style="max-width:none" placeholder="Şu anki (₺)"
-                step="any" min="0">
-            <div class="btn-row">
-                <button type="button" class="btn btn-out" onclick="closeGoal()">İptal</button>
-                <button type="button" class="btn btn-in" onclick="saveGoal()">Kaydet</button>
+            <div class="form-row">
+              <select id="trFromCur" aria-label="Kaynak birim"></select
+              ><select id="trToCur" aria-label="Hedef birim"></select>
             </div>
-        </div>
-    </div>
-
-    <!-- ALARM -->
-    <div id="alarmModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-title">Kur Alarmı</div>
-            <select id="alarmCur" class="login-input" style="max-width:none">
-                <option value="USD">$ USD</option>
-                <option value="EUR">€ EUR</option>
-                <option value="GBP">£ GBP</option>
-                <option value="GOLD">Altın</option>
-                <option value="SILVER">Gümüş</option>
-            </select>
-            <input type="number" id="alarmTarget" class="login-input" style="max-width:none" placeholder="Hedef kur (₺)"
-                step="any" min="0">
-            <select id="alarmDir" class="login-input" style="max-width:none">
-                <option value="above">Bu değerin üstüne çıkarsa</option>
-                <option value="below">Bu değerin altına düşerse</option>
-            </select>
-            <div class="btn-row">
-                <button type="button" class="btn btn-out" onclick="closeAlarm()">İptal</button>
-                <button type="button" class="btn btn-in" onclick="saveAlarm()">Kaydet</button>
+            <div class="form-row">
+              <input
+                type="number"
+                id="trFromAmt"
+                placeholder="Gönderilecek miktar"
+                step="any"
+                min="0"
+                aria-label="Gönderilecek miktar"
+              /><input
+                type="number"
+                id="trToAmt"
+                placeholder="Alınacak miktar (opsiyonel)"
+                step="any"
+                min="0"
+                aria-label="Alınacak miktar"
+              />
             </div>
-        </div>
-    </div>
-
-    <!-- RECURRING -->
-    <div id="recurringModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-title">Tekrarlayan İşlem</div>
-            <select id="recCur" class="login-input" style="max-width:none">
-                <option value="TRY">₺ TL</option>
-                <option value="USD">$ USD</option>
-                <option value="EUR">€ EUR</option>
-                <option value="GBP">£ GBP</option>
-                <option value="GOLD">Altın</option>
-                <option value="SILVER">Gümüş</option>
-            </select>
-            <input type="number" id="recAmt" class="login-input" style="max-width:none" placeholder="Miktar" step="any"
-                min="0">
-            <select id="recType" class="login-input" style="max-width:none" onchange="fillRecCats()">
-                <option value="in">Gelir</option>
-                <option value="out">Gider</option>
-            </select>
-            <select id="recCat" class="login-input" style="max-width:none"></select>
-            <input type="number" id="recDay" class="login-input" style="max-width:none" placeholder="Ayın kaçı (1-28)"
-                min="1" max="28">
-            <div class="btn-row">
-                <button type="button" class="btn btn-out" onclick="closeRecurring()">İptal</button>
-                <button type="button" class="btn btn-in" onclick="saveRecurring()">Kaydet</button>
+            <div class="form-row">
+              <input
+                type="text"
+                id="trNote"
+                placeholder="Not"
+                maxlength="80"
+                aria-label="Transfer notu"
+              />
             </div>
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="transferBtn"
+              onclick="doTransfer()"
+            >
+              Transferi Yap
+            </button>
+          </div>
         </div>
-    </div>
-
-    <!-- RESET -->
-    <div id="resetModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-title">Şifre Sıfırla</div>
-            <input type="email" id="resetEmail" class="login-input" style="max-width:none" placeholder="E-posta">
-            <button type="button" class="btn btn-primary" style="margin-bottom:10px"
-                onclick="resetStep1()">Devam</button>
-            <div id="resetStep2" style="display:none">
-                <div class="modal-title" id="resetQuestion"
-                    style="font-size:13px;color:var(--muted);font-weight:500;margin:12px 0"></div>
-                <input type="text" id="resetAnswer" class="login-input" style="max-width:none"
-                    placeholder="Güvenlik cevabı">
-                <input type="password" id="resetNewPw" class="login-input" style="max-width:none"
-                    placeholder="Yeni şifre">
-                <input type="password" id="resetNewPw2" class="login-input" style="max-width:none"
-                    placeholder="Yeni şifre (tekrar)">
-                <button type="button" class="btn btn-in" style="width:100%" onclick="resetStep2Submit()">Şifreyi
-                    Sıfırla</button>
-            </div>
-            <button type="button" class="btn btn-out" style="width:100%;margin-top:10px"
-                onclick="closeReset()">İptal</button>
+        <div class="card">
+          <div class="section-title" data-i18n="lastTx">Son İşlemler</div>
+          <div id="lastTx"></div>
         </div>
-    </div>
+      </div>
 
-    <!-- WALLET MODAL -->
-    <div id="walletModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-title" id="walletModalTitle">Cüzdan Ekle</div>
-            <input type="text" id="walletName" class="login-input" style="max-width:none"
-                placeholder="Cüzdan adı (örn: Nakit)" maxlength="30">
-            <select id="walletType" class="login-input" style="max-width:none">
-                <option value="cash">💵 Nakit</option>
-                <option value="bank">🏦 Banka</option>
-                <option value="credit">💳 Kredi Kartı</option>
-                <option value="savings">🏆 Tasarruf</option>
-                <option value="other">📦 Diğer</option>
+      <div class="page" id="page-gecmis" role="tabpanel">
+        <div class="card">
+          <input
+            type="text"
+            id="searchInput"
+            class="search-box"
+            placeholder="🔍 Ara..."
+            oninput="resetAndRender()"
+            aria-label="Ara"
+          />
+          <div class="form-row">
+            <select
+              id="filterType"
+              onchange="resetAndRender()"
+              aria-label="Tür filtresi"
+            >
+              <option value="">Tümü</option>
+              <option value="in">Sadece Gelir</option>
+              <option value="out">Sadece Gider</option>
+              <option value="transfer">Sadece Transfer</option></select
+            ><select
+              id="filterWallet"
+              onchange="resetAndRender()"
+              aria-label="Cüzdan filtresi"
+            >
+              <option value="">Tüm Cüzdanlar</option>
             </select>
-            <select id="walletColor" class="login-input" style="max-width:none">
-                <option value="#10b981">🟢 Yeşil</option>
-                <option value="#3b82f6">🔵 Mavi</option>
-                <option value="#8b5cf6">🟣 Mor</option>
-                <option value="#ec4899">🩷 Pembe</option>
-                <option value="#f59e0b">🟠 Turuncu</option>
-                <option value="#ef4444">🔴 Kırmızı</option>
+          </div>
+          <div class="form-row">
+            <select
+              id="filterTag"
+              onchange="resetAndRender()"
+              aria-label="Etiket filtresi"
+            >
+              <option value="">Tüm Etiketler</option></select
+            ><select id="sortBy" onchange="render()" aria-label="Sıralama">
+              <option value="date_desc">En yeni</option>
+              <option value="date_asc">En eski</option>
+              <option value="amt_desc">En yüksek</option>
+              <option value="amt_asc">En düşük</option>
             </select>
-            <div class="btn-row">
-                <button type="button" class="btn btn-out" onclick="closeWalletModal()">İptal</button>
-                <button type="button" class="btn btn-in" onclick="saveWallet()">Kaydet</button>
-            </div>
+          </div>
+          <div class="form-row">
+            <input
+              type="date"
+              id="dateFrom"
+              onchange="resetAndRender()"
+              aria-label="Başlangıç tarihi"
+            /><input
+              type="date"
+              id="dateTo"
+              onchange="resetAndRender()"
+              aria-label="Bitiş tarihi"
+            />
+          </div>
+          <div id="txList"></div>
+          <button
+            type="button"
+            class="btn btn-more"
+            id="loadMoreBtn"
+            onclick="loadMore()"
+            style="display: none"
+          >
+            Daha fazla
+          </button>
         </div>
+      </div>
+
+      <div class="page" id="page-hareketler" role="tabpanel">
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="totalIncome">Toplam Gelir</div>
+            <div class="stat-val g" id="statIn">0 ₺</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="totalExpense">Toplam Gider</div>
+            <div class="stat-val r" id="statOut">0 ₺</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title" data-i18n="currencyDist">
+            Para Birimi Dağılımı
+          </div>
+          <div id="chart" class="chart-wrap"></div>
+        </div>
+        <div class="card">
+          <div class="section-title" data-i18n="last30Days">
+            Son 30 Gün — Gelir / Gider
+          </div>
+          <div id="timelineChart" class="chart-wrap"></div>
+        </div>
+        <div class="card">
+          <div class="section-title" data-i18n="budget">Bütçe</div>
+          <div class="budget-row">
+            <span data-i18n="thisMonth">Bu Ay</span
+            ><span id="budgetMonthLbl"></span>
+          </div>
+          <div class="budget-bar">
+            <div id="budgetFillM" class="budget-fill"></div>
+          </div>
+          <div class="budget-row" style="margin-top: 12px">
+            <span data-i18n="thisWeek">Bu Hafta</span
+            ><span id="budgetWeekLbl"></span>
+          </div>
+          <div class="budget-bar">
+            <div id="budgetFillW" class="budget-fill"></div>
+          </div>
+          <div class="budget-row" style="margin-top: 12px">
+            <span data-i18n="thisYear">Bu Yıl</span
+            ><span id="budgetYearLbl"></span>
+          </div>
+          <div class="budget-bar">
+            <div id="budgetFillY" class="budget-fill"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title" data-i18n="catDist">Kategori Dağılımı</div>
+          <div id="catBreakdown"></div>
+        </div>
+        <div class="card">
+          <div class="section-title" data-i18n="goals">Tasarruf Hedefleri</div>
+          <div id="goalsList"></div>
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick="addGoal()"
+            data-i18n="addGoal"
+          >
+            + Hedef Ekle
+          </button>
+        </div>
+      </div>
+
+      <div class="page" id="page-hesabim" role="tabpanel">
+        <div class="card">
+          <div class="profile-card">
+            <div class="avatar" id="userAvatar">K</div>
+            <div style="flex: 1">
+              <div class="profile-name" id="userName">Kullanıcı</div>
+              <div class="profile-email" id="userEmail">—</div>
+            </div>
+            <button
+              type="button"
+              class="mini-btn"
+              onclick="editName()"
+              aria-label="İsmi düzenle"
+            >
+              ✏️
+            </button>
+          </div>
+          <div class="info-row">
+            <span>Kayıt</span><span id="userSince">—</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" data-i18n="language">Dil</div>
+          <div class="btn-row">
+            <button
+              type="button"
+              class="btn btn-in"
+              onclick="setLang('tr')"
+              id="langTRBtn"
+            >
+              🇹🇷 Türkçe</button
+            ><button
+              type="button"
+              class="btn btn-in"
+              onclick="setLang('en')"
+              id="langENBtn"
+            >
+              🇬🇧 English
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" data-i18n="subscriptions">Abonelikler</div>
+          <div id="subsList"></div>
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick="addSub()"
+            data-i18n="addSub"
+          >
+            + Abonelik Ekle
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="section-title" data-i18n="bills">Faturalar</div>
+          <div id="billsList"></div>
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick="addBill()"
+            data-i18n="addBill"
+          >
+            + Fatura Ekle
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="section-title" data-i18n="wallets">Cüzdanlar</div>
+          <div id="walletsList"></div>
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick="addWallet()"
+            data-i18n="addWallet"
+          >
+            + Cüzdan Ekle
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="section-title" data-i18n="paymentMethods">
+            Ödeme Yöntemleri
+          </div>
+          <div id="paymentMethodsList"></div>
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick="addPaymentMethod()"
+            data-i18n="addPM"
+          >
+            + Ödeme Yöntemi Ekle
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="section-title" data-i18n="debts">Borç / Alacak</div>
+          <div id="debtsList"></div>
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick="addDebt()"
+            data-i18n="addDebt"
+          >
+            + Borç/Alacak Ekle
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="section-title" data-i18n="settings">Ayarlar</div>
+          <div class="info-row">
+            <span data-i18n="theme">Tema</span
+            ><button
+              type="button"
+              class="mini-btn"
+              onclick="toggleTheme()"
+              id="themeBtn"
+            >
+              🌙 Koyu
+            </button>
+          </div>
+          <div class="info-row">
+            <span data-i18n="monthlyBudget">Aylık Bütçe</span
+            ><input
+              type="number"
+              class="mini-input"
+              id="budgetMonth"
+              onchange="saveBudgets()"
+              aria-label="Aylık bütçe"
+            />
+          </div>
+          <div class="info-row">
+            <span data-i18n="weeklyBudget">Haftalık Bütçe</span
+            ><input
+              type="number"
+              class="mini-input"
+              id="budgetWeek"
+              onchange="saveBudgets()"
+              aria-label="Haftalık bütçe"
+            />
+          </div>
+          <div class="info-row">
+            <span data-i18n="yearlyBudget">Yıllık Bütçe</span
+            ><input
+              type="number"
+              class="mini-input"
+              id="budgetYear"
+              onchange="saveBudgets()"
+              aria-label="Yıllık bütçe"
+            />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" data-i18n="alarms">Kur Alarmları</div>
+          <div id="alarmsList"></div>
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick="addAlarm()"
+            data-i18n="addAlarm"
+          >
+            + Alarm Ekle
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="section-title" data-i18n="recurring">
+            Tekrarlayan İşlemler
+          </div>
+          <div id="recurringList"></div>
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick="addRecurring()"
+            data-i18n="addRecurring"
+          >
+            + Tekrarlayan Ekle</button
+          ><button
+            type="button"
+            class="btn btn-in"
+            onclick="applyRecurring()"
+            style="margin-top: 8px"
+            data-i18n="applyRecurring"
+          >
+            Bu Ay Uygula
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="section-title" data-i18n="report">Rapor</div>
+          <div class="btn-row">
+            <button
+              type="button"
+              class="btn btn-in"
+              onclick="printReport()"
+              data-i18n="pdfReport"
+            >
+              📄 PDF Rapor (Yazdır)
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" data-i18n="notification">Bildirim</div>
+          <div class="info-row">
+            <span data-i18n="browserNotifications">Tarayıcı bildirimleri</span
+            ><button
+              type="button"
+              class="mini-btn"
+              onclick="askNotifications()"
+              id="notifyBtn"
+              data-i18n="allow"
+            >
+              İzin Ver
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" data-i18n="backup">Yedekleme</div>
+          <div class="btn-row" style="margin-bottom: 8px">
+            <button type="button" class="btn btn-in" onclick="exportJSON()">
+              JSON</button
+            ><button type="button" class="btn btn-in" onclick="exportCSV()">
+              CSV
+            </button>
+          </div>
+          <button
+            type="button"
+            class="btn btn-out"
+            onclick="document.getElementById('importFile').click()"
+            data-i18n="uploadBackup"
+          >
+            📤 Yedek Yükle</button
+          ><input
+            type="file"
+            id="importFile"
+            accept=".json"
+            style="display: none"
+            onchange="handleImport(event)"
+          />
+        </div>
+
+        <div class="card">
+          <div class="section-title" data-i18n="account">Hesap</div>
+          <button
+            type="button"
+            class="mini-btn"
+            style="width: 100%; margin-bottom: 8px; padding: 12px"
+            onclick="changePassword()"
+            data-i18n="changePassword"
+          >
+            🔒 Şifre Değiştir</button
+          ><button
+            type="button"
+            class="mini-btn"
+            style="width: 100%; padding: 12px; color: var(--red)"
+            onclick="deleteAccount()"
+            data-i18n="deleteAccount"
+          >
+            🗑️ Hesabı Sil
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="logout-btn"
+          onclick="logout()"
+          data-i18n="logout"
+        >
+          Çıkış Yap
+        </button>
+      </div>
+
+      <nav class="bottom-nav" role="navigation" aria-label="Ana menü">
+        <button
+          type="button"
+          class="nav-item active"
+          data-page="anasayfa"
+          onclick="nav('anasayfa')"
+          aria-label="Ana Sayfa"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9 22 9 12 15 12 15 22" /></svg
+          ><span data-i18n="navHome">Ana Sayfa</span>
+        </button>
+        <button
+          type="button"
+          class="nav-item"
+          data-page="gecmis"
+          onclick="nav('gecmis')"
+          aria-label="Geçmiş"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" /></svg
+          ><span data-i18n="navHistory">Geçmiş</span>
+        </button>
+        <button
+          type="button"
+          class="nav-item"
+          data-page="hareketler"
+          onclick="nav('hareketler')"
+          aria-label="Hareketlerim"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" /></svg
+          ><span data-i18n="navStats">Hareketlerim</span>
+        </button>
+        <button
+          type="button"
+          class="nav-item"
+          data-page="hesabim"
+          onclick="nav('hesabim')"
+          aria-label="Hesabım"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" /></svg
+          ><span data-i18n="navProfile">Hesabım</span>
+        </button>
+      </nav>
     </div>
 
-    <!-- PAYMENT METHOD MODAL -->
-    <div id="pmModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-title">Ödeme Yöntemi Ekle</div>
-            <input type="text" id="pmName" class="login-input" style="max-width:none" placeholder="Ad (örn: Nakit)"
-                maxlength="30">
-            <input type="text" id="pmIcon" class="login-input" style="max-width:none" placeholder="Emoji (örn: 💵)"
-                maxlength="4">
-            <div class="btn-row">
-                <button type="button" class="btn btn-out" onclick="closePmModal()">İptal</button>
-                <button type="button" class="btn btn-in" onclick="savePaymentMethod()">Kaydet</button>
-            </div>
+    <!-- Modallar aynı kaldı, sadece aşağıdaki gibi ARIA ekleyebilirsin (opsiyonel) -->
+    <div id="editModal" class="modal" role="dialog" aria-modal="true">
+      <div class="modal-content">
+        <div class="modal-title">İşlemi Düzenle</div>
+        <select
+          id="editCur"
+          class="login-input"
+          style="max-width: none"
+        ></select>
+        <input
+          type="number"
+          id="editAmt"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Miktar"
+          step="any"
+          min="0"
+        />
+        <select
+          id="editType"
+          class="login-input"
+          style="max-width: none"
+          onchange="fillEditCats()"
+        >
+          <option value="in">Gelir</option>
+          <option value="out">Gider</option>
+        </select>
+        <select
+          id="editCat"
+          class="login-input"
+          style="max-width: none"
+        ></select>
+        <select
+          id="editWallet"
+          class="login-input"
+          style="max-width: none"
+        ></select>
+        <select
+          id="editPayMethod"
+          class="login-input"
+          style="max-width: none"
+        ></select>
+        <input
+          type="date"
+          id="editDate"
+          class="login-input"
+          style="max-width: none"
+        />
+        <input
+          type="text"
+          id="editNote"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Not"
+          maxlength="80"
+        />
+        <input
+          type="text"
+          id="editTags"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Etiketler (virgülle)"
+          maxlength="120"
+        />
+        <div class="btn-row">
+          <button type="button" class="btn btn-out" onclick="closeEdit()">
+            İptal</button
+          ><button type="button" class="btn btn-in" onclick="saveEdit()">
+            Kaydet
+          </button>
         </div>
+      </div>
     </div>
 
-    <div id="toast"></div>
+    <div id="goalModal" class="modal" role="dialog" aria-modal="true">
+      <div class="modal-content">
+        <div class="modal-title">Tasarruf Hedefi</div>
+        <input
+          type="text"
+          id="goalName"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Hedef adı"
+          maxlength="40"
+        />
+        <input
+          type="number"
+          id="goalTarget"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Hedef tutar (₺)"
+          step="any"
+          min="0"
+        />
+        <input
+          type="number"
+          id="goalCurrent"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Şu anki (₺)"
+          step="any"
+          min="0"
+        />
+        <div class="btn-row">
+          <button type="button" class="btn btn-out" onclick="closeGoal()">
+            İptal</button
+          ><button type="button" class="btn btn-in" onclick="saveGoal()">
+            Kaydet
+          </button>
+        </div>
+      </div>
+    </div>
 
+    <div id="alarmModal" class="modal" role="dialog" aria-modal="true">
+      <div class="modal-content">
+        <div class="modal-title">Kur Alarmı</div>
+        <select
+          id="alarmCur"
+          class="login-input"
+          style="max-width: none"
+        ></select>
+        <input
+          type="number"
+          id="alarmTarget"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Hedef kur (₺)"
+          step="any"
+          min="0"
+        />
+        <select id="alarmDir" class="login-input" style="max-width: none">
+          <option value="above">Bu değerin üstüne çıkarsa</option>
+          <option value="below">Bu değerin altına düşerse</option>
+        </select>
+        <div class="btn-row">
+          <button type="button" class="btn btn-out" onclick="closeAlarm()">
+            İptal</button
+          ><button type="button" class="btn btn-in" onclick="saveAlarm()">
+            Kaydet
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="recurringModal" class="modal" role="dialog" aria-modal="true">
+      <div class="modal-content">
+        <div class="modal-title">Tekrarlayan İşlem</div>
+        <select
+          id="recCur"
+          class="login-input"
+          style="max-width: none"
+        ></select>
+        <input
+          type="number"
+          id="recAmt"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Miktar"
+          step="any"
+          min="0"
+        />
+        <select
+          id="recType"
+          class="login-input"
+          style="max-width: none"
+          onchange="fillRecCats()"
+        >
+          <option value="in">Gelir</option>
+          <option value="out">Gider</option>
+        </select>
+        <select
+          id="recCat"
+          class="login-input"
+          style="max-width: none"
+        ></select>
+        <input
+          type="number"
+          id="recDay"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Ayın kaçı (1-28)"
+          min="1"
+          max="28"
+        />
+        <div class="btn-row">
+          <button type="button" class="btn btn-out" onclick="closeRecurring()">
+            İptal</button
+          ><button type="button" class="btn btn-in" onclick="saveRecurring()">
+            Kaydet
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="resetModal" class="modal" role="dialog" aria-modal="true">
+      <div class="modal-content">
+        <div class="modal-title">Şifre Sıfırla</div>
+        <input
+          type="email"
+          id="resetEmail"
+          class="login-input"
+          style="max-width: none"
+          placeholder="E-posta"
+        />
+        <button
+          type="button"
+          class="btn btn-primary"
+          style="margin-bottom: 10px"
+          onclick="resetStep1()"
+        >
+          Devam
+        </button>
+        <div id="resetStep2" style="display: none">
+          <div
+            class="modal-title"
+            id="resetQuestion"
+            style="
+              font-size: 13px;
+              color: var(--muted);
+              font-weight: 500;
+              margin: 12px 0;
+            "
+          ></div>
+          <input
+            type="text"
+            id="resetAnswer"
+            class="login-input"
+            style="max-width: none"
+            placeholder="Güvenlik cevabı"
+          />
+          <input
+            type="password"
+            id="resetNewPw"
+            class="login-input"
+            style="max-width: none"
+            placeholder="Yeni şifre"
+          />
+          <input
+            type="password"
+            id="resetNewPw2"
+            class="login-input"
+            style="max-width: none"
+            placeholder="Yeni şifre (tekrar)"
+          />
+          <button
+            type="button"
+            class="btn btn-in"
+            style="width: 100%"
+            onclick="resetStep2Submit()"
+          >
+            Şifreyi Sıfırla
+          </button>
+        </div>
+        <button
+          type="button"
+          class="btn btn-out"
+          style="width: 100%; margin-top: 10px"
+          onclick="closeReset()"
+        >
+          İptal
+        </button>
+      </div>
+    </div>
+
+    <div id="walletModal" class="modal" role="dialog" aria-modal="true">
+      <div class="modal-content">
+        <div class="modal-title" id="walletModalTitle">Cüzdan Ekle</div>
+        <input
+          type="text"
+          id="walletName"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Cüzdan adı"
+          maxlength="30"
+        />
+        <select id="walletType" class="login-input" style="max-width: none">
+          <option value="cash">💵 Nakit</option>
+          <option value="bank">🏦 Banka</option>
+          <option value="credit">💳 Kredi Kartı</option>
+          <option value="savings">🏆 Tasarruf</option>
+          <option value="other">📦 Diğer</option>
+        </select>
+        <select id="walletColor" class="login-input" style="max-width: none">
+          <option value="#10b981">🟢 Yeşil</option>
+          <option value="#3b82f6">🔵 Mavi</option>
+          <option value="#8b5cf6">🟣 Mor</option>
+          <option value="#ec4899">🩷 Pembe</option>
+          <option value="#f59e0b">🟠 Turuncu</option>
+          <option value="#ef4444">🔴 Kırmızı</option>
+        </select>
+        <div class="btn-row">
+          <button
+            type="button"
+            class="btn btn-out"
+            onclick="closeWalletModal()"
+          >
+            İptal</button
+          ><button type="button" class="btn btn-in" onclick="saveWallet()">
+            Kaydet
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="pmModal" class="modal" role="dialog" aria-modal="true">
+      <div class="modal-content">
+        <div class="modal-title">Ödeme Yöntemi Ekle</div>
+        <input
+          type="text"
+          id="pmName"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Ad (örn: Nakit)"
+          maxlength="30"
+        />
+        <input
+          type="text"
+          id="pmIcon"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Emoji (örn: 💵)"
+          maxlength="4"
+        />
+        <div class="btn-row">
+          <button type="button" class="btn btn-out" onclick="closePmModal()">
+            İptal</button
+          ><button
+            type="button"
+            class="btn btn-in"
+            onclick="savePaymentMethod()"
+          >
+            Kaydet
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="debtModal" class="modal" role="dialog" aria-modal="true">
+      <div class="modal-content">
+        <div class="modal-title" id="debtModalTitle">Borç/Alacak Ekle</div>
+        <input
+          type="text"
+          id="debtWho"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Kim (örn: Ali)"
+          maxlength="30"
+        />
+        <select id="debtDir" class="login-input" style="max-width: none">
+          <option value="lend">💰 Borç Verdim (Alacak)</option>
+          <option value="borrow">💸 Borç Aldım (Borç)</option>
+        </select>
+        <input
+          type="number"
+          id="debtAmt"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Tutar"
+          step="any"
+          min="0"
+        />
+        <select
+          id="debtCur"
+          class="login-input"
+          style="max-width: none"
+        ></select>
+        <input
+          type="date"
+          id="debtDate"
+          class="login-input"
+          style="max-width: none"
+        />
+        <input
+          type="text"
+          id="debtNote"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Not (opsiyonel)"
+          maxlength="80"
+        />
+        <div class="btn-row">
+          <button type="button" class="btn btn-out" onclick="closeDebt()">
+            İptal</button
+          ><button type="button" class="btn btn-in" onclick="saveDebt()">
+            Kaydet
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="transferModal" class="modal" role="dialog" aria-modal="true">
+      <div class="modal-content">
+        <div class="modal-title">Transfer Onayı</div>
+        <div
+          id="transferSummary"
+          style="
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+            text-align: center;
+          "
+        ></div>
+        <div class="btn-row">
+          <button
+            type="button"
+            class="btn btn-out"
+            onclick="closeTransferModal()"
+          >
+            İptal</button
+          ><button type="button" class="btn btn-in" onclick="confirmTransfer()">
+            Onayla
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="subModal" class="modal" role="dialog" aria-modal="true">
+      <div class="modal-content">
+        <div class="modal-title" id="subModalTitle">Abonelik Ekle</div>
+        <input
+          type="text"
+          id="subName"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Ad (örn: Netflix)"
+          maxlength="30"
+        />
+        <input
+          type="text"
+          id="subIcon"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Emoji (örn: 🎬)"
+          maxlength="4"
+        />
+        <input
+          type="number"
+          id="subAmt"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Aylık tutar"
+          step="any"
+          min="0"
+        />
+        <select
+          id="subCur"
+          class="login-input"
+          style="max-width: none"
+        ></select>
+        <input
+          type="number"
+          id="subDay"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Ayın kaçı ödenir (1-28)"
+          min="1"
+          max="28"
+        />
+        <div class="btn-row">
+          <button type="button" class="btn btn-out" onclick="closeSub()">
+            İptal</button
+          ><button type="button" class="btn btn-in" onclick="saveSub()">
+            Kaydet
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="billModal" class="modal" role="dialog" aria-modal="true">
+      <div class="modal-content">
+        <div class="modal-title" id="billModalTitle">Fatura Ekle</div>
+        <input
+          type="text"
+          id="billName"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Ad (örn: Elektrik)"
+          maxlength="30"
+        />
+        <input
+          type="number"
+          id="billAmt"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Tahmini tutar"
+          step="any"
+          min="0"
+        />
+        <select
+          id="billCur"
+          class="login-input"
+          style="max-width: none"
+        ></select>
+        <input
+          type="number"
+          id="billDay"
+          class="login-input"
+          style="max-width: none"
+          placeholder="Son ödeme günü (1-28)"
+          min="1"
+          max="28"
+        />
+        <div class="btn-row">
+          <button type="button" class="btn btn-out" onclick="closeBill()">
+            İptal</button
+          ><button type="button" class="btn btn-in" onclick="saveBill()">
+            Kaydet
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="rateHistoryModal" class="modal" role="dialog" aria-modal="true">
+      <div class="modal-content" style="max-width: 500px">
+        <div class="modal-title">Kur Geçmişi (Son 30 Gün)</div>
+        <div id="rateHistoryChart" style="width: 100%; min-height: 200px"></div>
+        <div
+          id="rateHistoryLegend"
+          style="
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 8px;
+            text-align: center;
+          "
+        ></div>
+        <button
+          type="button"
+          class="btn btn-out"
+          style="width: 100%; margin-top: 12px"
+          onclick="
+            document.getElementById('rateHistoryModal').classList.remove('show')
+          "
+        >
+          Kapat
+        </button>
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
     <script src="db.js"></script>
     <script src="notifications.js"></script>
+    <script src="i18n.js"></script>
     <script src="accounts.js"></script>
     <script src="store.js"></script>
     <script src="rates.js"></script>
     <script src="app.js"></script>
-</body>
-
+  </body>
 </html>
