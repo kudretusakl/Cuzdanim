@@ -81,6 +81,21 @@
     "Yemek",
     "Diğer",
   ];
+  const CAT_ICONS = {
+    Maaş: "💼",
+    "Ek Gelir": "💰",
+    Faiz: "📈",
+    Hediye: "🎁",
+    Market: "🛒",
+    Kira: "🏠",
+    Fatura: "📄",
+    Ulaşım: "🚗",
+    Eğlence: "🎬",
+    Sağlık: "💊",
+    Eğitim: "📚",
+    Yemek: "🍽️",
+    Diğer: "📌",
+  };
   const WALLET_TYPES = {
     cash: "💵",
     bank: "🏦",
@@ -89,22 +104,22 @@
     other: "📦",
   };
   const SESSION_TTL = 30 * 24 * 60 * 60 * 1000;
-  const RATE_CACHE_KEY = "cuzdanim_rates_cache",
-    RATE_CACHE_TTL = 10 * 60 * 1000;
+  const RATE_CACHE_KEY = "cuzdanim_rates_cache";
+  const RATE_CACHE_TTL = 10 * 60 * 1000;
 
   let user = null,
     wallets = [],
     paymentMethods = [],
-    txs = [],
-    settings = {
-      theme: "dark",
-      budgetMonth: 0,
-      budgetWeek: 0,
-      budgetYear: 0,
-      themeUserSet: false,
-      selectedWalletId: null,
-    },
-    goals = [],
+    txs = [];
+  let settings = {
+    theme: "dark",
+    budgetMonth: 0,
+    budgetWeek: 0,
+    budgetYear: 0,
+    themeUserSet: false,
+    selectedWalletId: null,
+  };
+  let goals = [],
     alarms = [],
     recurring = [],
     debts = [],
@@ -112,12 +127,12 @@
     bills = [];
   let loginMode = "login",
     txType = "in",
-    editingIdx = -1,
-    editingWalletId = null,
+    editingIdx = -1;
+  let editingWalletId = null,
     editingDebtId = null,
     editingSubId = null,
-    editingBillId = null,
-    pageSize = 20,
+    editingBillId = null;
+  let pageSize = 20,
     uidCounter = 0,
     resetEmailCache = "",
     lastTotal = null,
@@ -152,8 +167,8 @@
 
   function applyI18n() {
     document.querySelectorAll("[data-i18n]").forEach((el) => {
-      const k = el.dataset.i18n;
-      const v = t(k);
+      const k = el.dataset.i18n,
+        v = t(k);
       if (v && v !== k) {
         if (el.tagName === "INPUT" || el.tagName === "TEXTAREA")
           el.placeholder = v;
@@ -235,6 +250,18 @@
     applyI18n();
     setupGestures();
     setupKeyboard();
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(prefers-color-scheme: light)");
+      const handler = (e) => {
+        if (!settings.themeUserSet && user) {
+          settings.theme = e.matches ? "light" : "dark";
+          applyTheme();
+          saveUserData();
+        }
+      };
+      if (mq.addEventListener) mq.addEventListener("change", handler);
+      else if (mq.addListener) mq.addListener(handler);
+    }
     const sess = getSession();
     if (sess && sess.user) {
       user = sess.user;
@@ -394,17 +421,28 @@
   }
 
   async function migrateIfNeeded() {
-    if (wallets.length === 0)
+    if (wallets.length === 0) {
       wallets.push({
         id: uid(),
-        name: "Genel",
+        name: "Nakit",
         type: "cash",
         color: "#10b981",
         createdAt: new Date().toISOString(),
       });
+      wallets.push({
+        id: uid(),
+        name: "Banka",
+        type: "bank",
+        color: "#3b82f6",
+        createdAt: new Date().toISOString(),
+      });
+    }
     if (paymentMethods.length === 0) {
       paymentMethods.push({ id: uid(), name: "Nakit", icon: "💵" });
       paymentMethods.push({ id: uid(), name: "Kart", icon: "💳" });
+      paymentMethods.push({ id: uid(), name: "Hesaba Gelen", icon: "🏦" });
+    } else if (!paymentMethods.find((p) => p.name === "Hesaba Gelen")) {
+      paymentMethods.push({ id: uid(), name: "Hesaba Gelen", icon: "🏦" });
     }
     const dw = wallets[0].id,
       dpm = paymentMethods[0].id;
@@ -423,8 +461,9 @@
     if (
       !settings.selectedWalletId ||
       !wallets.find((w) => w.id === settings.selectedWalletId)
-    )
+    ) {
       settings.selectedWalletId = dw;
+    }
     if (m) await saveUserData();
   }
 
@@ -443,10 +482,10 @@
   };
 
   window.handleSubmit = async function () {
-    const email = $("loginEmail").value.trim(),
-      pw = $("loginPassword").value,
-      pw2 = $("loginPassword2").value,
-      rem = $("rememberMe").checked;
+    const email = $("loginEmail").value.trim();
+    const pw = $("loginPassword").value;
+    const pw2 = $("loginPassword2").value;
+    const rem = $("rememberMe").checked;
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       Notify.toast(t("invalidEmail"), "error");
       return;
@@ -658,10 +697,20 @@
       $("txFormTransfer").style.display = "none";
       fillCats();
     }
+    const isIn = tx === "in";
+    const pm = $("payMethodSel"),
+      nr = $("noteRow"),
+      tr = $("tagsRow");
+    if (pm) pm.style.display = isIn ? "none" : "";
+    if (nr) nr.style.display = isIn ? "none" : "";
+    if (tr) tr.style.display = isIn ? "none" : "";
   };
+
   function fillCats() {
     const cats = txType === "in" ? CATS_IN : CATS_OUT;
-    $("catSel").innerHTML = cats.map((c) => `<option>${c}</option>`).join("");
+    $("catSel").innerHTML = cats
+      .map((c) => `<option value="${c}">${CAT_ICONS[c] || ""} ${c}</option>`)
+      .join("");
   }
 
   function renderWalletSelectors() {
@@ -681,10 +730,11 @@
     $("trFromWallet").innerHTML = ws;
     $("trToWallet").innerHTML = ws;
     $("trFromWallet").value = settings.selectedWalletId || wallets[0]?.id;
-    if (wallets.length > 1)
+    if (wallets.length > 1) {
       $("trToWallet").value =
         wallets.find((w) => w.id !== $("trFromWallet").value)?.id ||
         wallets[1].id;
+    }
     const fw = $("filterWallet").value;
     $("filterWallet").innerHTML =
       '<option value="">' + t("allWallets") + "</option>" + ws;
@@ -756,9 +806,7 @@
   }
 
   document.addEventListener("click", (e) => {
-    if (e.target.closest("#rateInfo")) {
-      openRateHistory();
-    }
+    if (e.target.closest("#rateInfo")) openRateHistory();
   });
 
   window.openRateHistory = async function () {
@@ -871,18 +919,18 @@
     else if (Math.abs(tot - lastTotal) > 0.001)
       animateNumber($("totalTL"), lastTotal, tot);
     lastTotal = tot;
-    $("balances").innerHTML = CUR.filter(
-      (c) =>
-        (b[c] || 0) !== 0 ||
-        ["TRY", "USD", "EUR", "GBP", "GOLD", "SILVER", "BTC", "ETH"].includes(
-          c,
-        ),
-    )
-      .map((c) => {
-        const v = b[c] || 0;
-        return `<div class="balance-row"><div class="bal-left"><div class="bal-ico bal-${c.toLowerCase()}-ico">${ICO[c]}</div><div><div class="cur-name">${LBL[c]}</div><div class="cur-sub">${SYM[c]}${fmt(v)} ≈ ${fmt(v * r[c])} ₺</div></div></div><div class="cur-val">${fmt(v)}</div></div>`;
-      })
-      .join("");
+    const visibleCur = CUR.filter((c) => (b[c] || 0) !== 0);
+    if (visibleCur.length === 0) {
+      $("balances").innerHTML =
+        `<div class="empty"><div class="empty-icon">💰</div><div class="empty-text">Henüz bakiye yok</div><div class="empty-hint">İşlem ekleyerek başla</div></div>`;
+    } else {
+      $("balances").innerHTML = visibleCur
+        .map((c) => {
+          const v = b[c] || 0;
+          return `<div class="balance-row"><div class="bal-left"><div class="bal-ico bal-${c.toLowerCase()}-ico">${ICO[c]}</div><div><div class="cur-name">${LBL[c]}</div><div class="cur-sub">${SYM[c]}${fmt(v)} ≈ ${fmt(v * r[c])} ₺</div></div></div><div class="cur-val">${fmt(v)}</div></div>`;
+        })
+        .join("");
+    }
   }
 
   function renderLastTx() {
@@ -905,8 +953,8 @@
         toW = wallets.find((w) => w.id === tx.toWalletId);
       inner = `<div class="tx-left"><div class="tx-cur">↔ Transfer</div><div class="tx-type">${fromW ? WALLET_TYPES[fromW.type] + " " + esc(fromW.name) : "?"} → ${toW ? WALLET_TYPES[toW.type] + " " + esc(toW.name) : "?"}</div>${tx.note ? `<div class="tx-note">📝 ${esc(tx.note)}</div>` : ""}<div class="tx-type">${tx.date || "—"}</div></div><div class="tx-right"><div class="tx-amt-g">${fmt(tx.fromAmt)} ${SYM[tx.fromCur]}</div><div class="tx-transfer-arrow">→ ${fmt(tx.toAmt)} ${SYM[tx.toCur]}</div>${act ? `<div class="tx-actions"><button class="tx-act" data-del="${tx.id}">🗑️</button></div>` : ""}</div>`;
     } else {
-      const sign = tx.type === "in" ? "+" : "−",
-        cls = tx.type === "in" ? "tx-amt-g" : "tx-amt-r";
+      const sign = tx.type === "in" ? "+" : "−";
+      const cls = tx.type === "in" ? "tx-amt-g" : "tx-amt-r";
       const r = Rates.get(),
         rv = tx.rate || r[tx.cur] || 1,
         tl = tx.amt * rv;
@@ -930,16 +978,14 @@
       const acts = act
         ? `<div class="tx-actions"><button class="tx-act" data-edit="${tx.id}">✏️</button><button class="tx-act" data-del="${tx.id}">🗑️</button></div>`
         : "";
-      inner = `<div class="tx-left"><div class="tx-cur">${LBL[tx.cur]} ${tx.cat ? `<span class="tx-cat">${esc(tx.cat)}</span>` : ""} ${wstr} ${pms}</div><div class="tx-type">${tx.type === "in" ? "Gelir" : "Gider"} · ${tx.date || "—"}</div>${ns}${tgs}${rs}</div><div class="tx-right"><div class="${cls}">${sign}${fmt(tx.amt)} ${SYM[tx.cur]}</div>${acts}</div>`;
+      inner = `<div class="tx-left"><div class="tx-cur">${LBL[tx.cur]} ${tx.cat ? `<span class="tx-cat">${CAT_ICONS[tx.cat] || ""} ${esc(tx.cat)}</span>` : ""} ${wstr} ${pms}</div><div class="tx-type">${tx.type === "in" ? "Gelir" : "Gider"} · ${tx.date || "—"}</div>${ns}${tgs}${rs}</div><div class="tx-right"><div class="${cls}">${sign}${fmt(tx.amt)} ${SYM[tx.cur]}</div>${acts}</div>`;
     }
-
     const swipeBg = act
       ? `<div class="tx-swipe-bg" data-swipe-del="${tx.id}" onclick="hapticDel('${tx.id}')">🗑️</div>`
       : "";
     return `<div class="tx-wrap">${swipeBg}<div class="tx" data-tx-id="${tx.id}">${inner}</div></div>`;
   }
 
-  // Swipe'dan gelen silme — find index by id
   window.hapticDel = function (id) {
     const i = txs.findIndex((tx) => tx.id === id);
     if (i >= 0) {
@@ -949,13 +995,13 @@
   };
 
   function renderTxList() {
-    const q = ($("searchInput").value || "").toLowerCase().trim(),
-      ft = $("filterType").value,
-      fw = $("filterWallet").value,
-      ftag = $("filterTag").value,
-      sb = $("sortBy").value,
-      fr = $("dateFrom").value,
-      to = $("dateTo").value;
+    const q = ($("searchInput").value || "").toLowerCase().trim();
+    const ft = $("filterType").value;
+    const fw = $("filterWallet").value;
+    const ftag = $("filterTag").value;
+    const sb = $("sortBy").value;
+    const fr = $("dateFrom").value;
+    const to = $("dateTo").value;
     let l = txs.slice();
     if (ft) l = l.filter((tx) => tx.type === ft);
     if (fw)
@@ -1115,8 +1161,8 @@
   function renderChart() {
     const el = $("chart"),
       r = Rates.get(),
-      sel = settings.selectedWalletId,
-      b = calcWalletBalances(sel),
+      sel = settings.selectedWalletId;
+    const b = calcWalletBalances(sel),
       tot = totalOfBalances(b);
     if (tot <= 0) {
       el.innerHTML = `<div class="empty"><div class="empty-icon">📊</div><div class="empty-text">Bakiye yok</div></div>`;
@@ -1199,11 +1245,11 @@
   }
 
   function renderBudgets() {
-    const now = new Date(),
-      mp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`,
-      yp = `${now.getFullYear()}`;
-    const d = now.getDay() || 7,
-      ws = new Date(now);
+    const now = new Date();
+    const mp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const yp = `${now.getFullYear()}`;
+    const d = now.getDay() || 7;
+    const ws = new Date(now);
     ws.setDate(now.getDate() - d + 1);
     const wss = ws.toISOString().slice(0, 10);
     let mu = 0,
@@ -1243,8 +1289,8 @@
       const k = (tx.type === "in" ? "+ " : "− ") + (tx.cat || "Diğer");
       m[k] = (m[k] || 0) + txTL(tx);
     });
-    const arr = Object.entries(m).sort((a, b) => b[1] - a[1]),
-      el = $("catBreakdown");
+    const arr = Object.entries(m).sort((a, b) => b[1] - a[1]);
+    const el = $("catBreakdown");
     el.innerHTML =
       arr.length === 0
         ? `<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">İşlem yok</div></div>`
@@ -1259,14 +1305,14 @@
   window.addTx = async function () {
     const btn = $("addBtn");
     if (btn.disabled) return;
-    const cur = $("curSel").value,
-      amt = parseFloat($("amtIn").value),
-      cat = $("catSel").value,
-      date = $("dateIn").value || today(),
-      note = $("noteIn").value.trim(),
-      wid = $("walletSel").value,
-      pmid = $("payMethodSel").value,
-      tagsRaw = $("tagsIn").value.trim();
+    const cur = $("curSel").value;
+    const amt = parseFloat($("amtIn").value);
+    const cat = $("catSel").value;
+    const date = $("dateIn").value || today();
+    const note = $("noteIn").value.trim();
+    const wid = $("walletSel").value;
+    const pmid = $("payMethodSel").value;
+    const tagsRaw = $("tagsIn").value.trim();
     const tags = tagsRaw
       ? tagsRaw
           .split(",")
@@ -1285,11 +1331,22 @@
     btn.disabled = true;
     try {
       if (txType === "out") {
-        const wb = calcWalletBalances(wid),
-          have = wb[cur] || 0;
+        const wb = calcWalletBalances(wid);
+        const have = wb[cur] || 0;
         if (have < amt) {
+          const rate = Rates.get()[cur] || 1;
+          const diff = amt - have;
+          const diffTL = diff * rate;
+          const totalBalTL = totalOfBalances(wb);
+          if (totalBalTL < diffTL) {
+            Notify.toast(
+              `Yetersiz bakiye! Toplam bakiyen ${fmt(totalBalTL)} ₺, ${fmt(amt * rate)} ₺ çıkarmak istiyorsun`,
+              "error",
+            );
+            return;
+          }
           const ok = await Notify.confirm(
-            `${fmt(have)} ${SYM[cur]} bakiyen var. Yine de çıkarmak istiyor musun?`,
+            `${fmt(have)} ${SYM[cur]} bakiyen var. Fark ${fmt(diff)} ${SYM[cur]} eksiye düşecek. Toplam bakiye (diğer birimler dahil): ${fmt(totalBalTL)} ₺. Devam?`,
           );
           if (!ok) return;
         }
@@ -1320,13 +1377,20 @@
   };
 
   window.doTransfer = function () {
-    const fromW = $("trFromWallet").value,
-      toW = $("trToWallet").value,
-      fromC = $("trFromCur").value,
-      toC = $("trToCur").value,
-      fromA = parseFloat($("trFromAmt").value),
-      toA = parseFloat($("trToAmt").value),
-      note = $("trNote").value.trim();
+    if (wallets.length < 2) {
+      Notify.toast(
+        "Transfer için en az 2 cüzdan gerekli. Hesabım → Cüzdanlar'dan ekle",
+        "error",
+      );
+      return;
+    }
+    const fromW = $("trFromWallet").value;
+    const toW = $("trToWallet").value;
+    const fromC = $("trFromCur").value;
+    const toC = $("trToCur").value;
+    const fromA = parseFloat($("trFromAmt").value);
+    const toA = parseFloat($("trToAmt").value);
+    const note = $("trNote").value.trim();
     if (!fromW || !toW) {
       Notify.toast("Cüzdan seç", "error");
       return;
@@ -1432,8 +1496,8 @@
   };
   window.saveEdit = function () {
     if (editingIdx < 0) return;
-    const tx = txs[editingIdx],
-      amt = parseFloat($("editAmt").value);
+    const tx = txs[editingIdx];
+    const amt = parseFloat($("editAmt").value);
     if (!amt || amt <= 0 || isNaN(amt)) {
       Notify.toast("Geçerli miktar gir", "error");
       return;
@@ -1475,11 +1539,11 @@
       el.innerHTML = `<div class="empty"><div class="empty-text">Hedef yok</div></div>`;
       return;
     }
+    const totalBal = totalOfBalances(calcWalletBalances(null));
     el.innerHTML = goals
       .map((g, i) => {
-        const p =
-          g.target > 0 ? Math.min(100, (g.current / g.target) * 100) : 0;
-        return `<div class="goal-item"><div class="goal-head"><span class="goal-name">${esc(g.name)}</span><span class="goal-vals">${fmt(g.current)} / ${fmt(g.target)} ₺</span></div><div class="goal-progress"><div class="goal-fill" style="width:${p}%"></div></div><div class="goal-actions"><button class="goal-act" data-goal-edit="${i}">✏️ Düzenle</button><button class="goal-act" data-goal-del="${i}">🗑️ Sil</button></div></div>`;
+        const p = g.target > 0 ? Math.min(100, (totalBal / g.target) * 100) : 0;
+        return `<div class="goal-item"><div class="goal-head"><span class="goal-name">${esc(g.name)}</span><span class="goal-vals">${fmt(totalBal)} / ${fmt(g.target)} ₺</span></div><div class="goal-progress"><div class="goal-fill" style="width:${p}%"></div></div><div class="goal-actions"><button class="goal-act" data-goal-edit="${i}">✏️ Düzenle</button><button class="goal-act" data-goal-del="${i}">🗑️ Sil</button></div></div>`;
       })
       .join("");
   }
@@ -1487,7 +1551,6 @@
     editingGoal = -1;
     $("goalName").value = "";
     $("goalTarget").value = "";
-    $("goalCurrent").value = "";
     $("goalModal").classList.add("show");
   };
   function openGoalEdit(i) {
@@ -1495,7 +1558,6 @@
     const g = goals[i];
     $("goalName").value = g.name;
     $("goalTarget").value = g.target;
-    $("goalCurrent").value = g.current;
     $("goalModal").classList.add("show");
   }
   window.closeGoal = function () {
@@ -1503,14 +1565,13 @@
     editingGoal = -1;
   };
   window.saveGoal = function () {
-    const n = $("goalName").value.trim(),
-      tgt = parseFloat($("goalTarget").value),
-      c = parseFloat($("goalCurrent").value) || 0;
+    const n = $("goalName").value.trim();
+    const tgt = parseFloat($("goalTarget").value);
     if (!n || !tgt || tgt <= 0) {
       Notify.toast("Ad ve tutar gerekli", "error");
       return;
     }
-    const g = { name: n, target: tgt, current: c };
+    const g = { name: n, target: tgt };
     if (editingGoal >= 0) goals[editingGoal] = g;
     else goals.push(g);
     closeGoal();
@@ -1550,9 +1611,9 @@
     $("alarmModal").classList.remove("show");
   };
   window.saveAlarm = function () {
-    const c = $("alarmCur").value,
-      tgt = parseFloat($("alarmTarget").value),
-      d = $("alarmDir").value;
+    const c = $("alarmCur").value;
+    const tgt = parseFloat($("alarmTarget").value);
+    const d = $("alarmDir").value;
     if (!tgt || tgt <= 0) {
       Notify.toast("Geçerli değer gir", "error");
       return;
@@ -1615,19 +1676,19 @@
     $("recurringModal").classList.add("show");
   };
   window.fillRecCats = function () {
-    const tx = $("recType").value,
-      c = tx === "in" ? CATS_IN : CATS_OUT;
+    const tx = $("recType").value;
+    const c = tx === "in" ? CATS_IN : CATS_OUT;
     $("recCat").innerHTML = c.map((x) => `<option>${x}</option>`).join("");
   };
   window.closeRecurring = function () {
     $("recurringModal").classList.remove("show");
   };
   window.saveRecurring = function () {
-    const c = $("recCur").value,
-      a = parseFloat($("recAmt").value),
-      tx = $("recType").value,
-      cat = $("recCat").value,
-      d = parseInt($("recDay").value, 10);
+    const c = $("recCur").value;
+    const a = parseFloat($("recAmt").value);
+    const tx = $("recType").value;
+    const cat = $("recCat").value;
+    const d = parseInt($("recDay").value, 10);
     if (!a || a <= 0) {
       Notify.toast("Miktar gir", "error");
       return;
@@ -1652,10 +1713,10 @@
       Notify.toast("Tekrarlayan yok", "error");
       return;
     }
-    const now = new Date(),
-      ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-    const dw = settings.selectedWalletId || wallets[0]?.id,
-      dpm = paymentMethods[0]?.id;
+    const now = new Date();
+    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const dw = settings.selectedWalletId || wallets[0]?.id;
+    const dpm = paymentMethods[0]?.id;
     let added = 0;
     recurring.forEach((r) => {
       const rid = r.cat + "_" + r.day + "_" + ym;
@@ -1728,11 +1789,11 @@
     editingSubId = null;
   };
   window.saveSub = async function () {
-    const n = $("subName").value.trim(),
-      i = $("subIcon").value.trim() || "📺",
-      a = parseFloat($("subAmt").value),
-      c = $("subCur").value,
-      d = parseInt($("subDay").value, 10);
+    const n = $("subName").value.trim();
+    const i = $("subIcon").value.trim() || "📺";
+    const a = parseFloat($("subAmt").value);
+    const c = $("subCur").value;
+    const d = parseInt($("subDay").value, 10);
     if (!n) {
       Notify.toast("Ad gir", "error");
       return;
@@ -1754,7 +1815,7 @@
         s.cur = c;
         s.day = d;
       }
-    } else
+    } else {
       subs.push({
         id: uid(),
         name: n,
@@ -1764,6 +1825,7 @@
         day: d,
         createdAt: new Date().toISOString(),
       });
+    }
     closeSub();
     await saveUserData();
     render();
@@ -1836,10 +1898,10 @@
     editingBillId = null;
   };
   window.saveBill = async function () {
-    const n = $("billName").value.trim(),
-      a = parseFloat($("billAmt").value),
-      c = $("billCur").value,
-      d = parseInt($("billDay").value, 10);
+    const n = $("billName").value.trim();
+    const a = parseFloat($("billAmt").value);
+    const c = $("billCur").value;
+    const d = parseInt($("billDay").value, 10);
     if (!n) {
       Notify.toast("Ad gir", "error");
       return;
@@ -1860,7 +1922,7 @@
         b.cur = c;
         b.day = d;
       }
-    } else
+    } else {
       bills.push({
         id: uid(),
         name: n,
@@ -1870,6 +1932,7 @@
         lastPaidMonth: null,
         createdAt: new Date().toISOString(),
       });
+    }
     closeBill();
     await saveUserData();
     render();
@@ -1903,9 +1966,8 @@
     const dueToday = bills.filter(
       (b) => b.day === t2 && b.lastPaidMonth !== ym,
     );
-    if (dueToday.length > 0) {
+    if (dueToday.length > 0)
       Notify.toast(`⏰ Bugün ${dueToday.length} fatura son günü!`, "warn");
-    }
   }
 
   function renderWalletsList() {
@@ -1950,8 +2012,8 @@
       Notify.toast("Ad gir", "error");
       return;
     }
-    const t2 = $("walletType").value,
-      c = $("walletColor").value;
+    const t2 = $("walletType").value;
+    const c = $("walletColor").value;
     if (editingWalletId) {
       const w = wallets.find((x) => x.id === editingWalletId);
       if (w) {
@@ -1959,7 +2021,7 @@
         w.type = t2;
         w.color = c;
       }
-    } else
+    } else {
       wallets.push({
         id: uid(),
         name: n,
@@ -1967,6 +2029,7 @@
         color: c,
         createdAt: new Date().toISOString(),
       });
+    }
     closeWalletModal();
     await saveUserData();
     render();
@@ -2023,8 +2086,8 @@
     $("pmModal").classList.remove("show");
   };
   window.savePaymentMethod = async function () {
-    const n = $("pmName").value.trim(),
-      i = $("pmIcon").value.trim() || "💳";
+    const n = $("pmName").value.trim();
+    const i = $("pmIcon").value.trim() || "💳";
     if (!n) {
       Notify.toast("Ad gir", "error");
       return;
@@ -2094,12 +2157,12 @@
     editingDebtId = null;
   };
   window.saveDebt = async function () {
-    const who = $("debtWho").value.trim(),
-      dir = $("debtDir").value,
-      amt = parseFloat($("debtAmt").value),
-      cur = $("debtCur").value,
-      date = $("debtDate").value || today(),
-      note = $("debtNote").value.trim();
+    const who = $("debtWho").value.trim();
+    const dir = $("debtDir").value;
+    const amt = parseFloat($("debtAmt").value);
+    const cur = $("debtCur").value;
+    const date = $("debtDate").value || today();
+    const note = $("debtNote").value.trim();
     if (!who) {
       Notify.toast("Kim bilgisi gir", "error");
       return;
@@ -2118,7 +2181,7 @@
         d.date = date;
         d.note = note;
       }
-    } else
+    } else {
       debts.push({
         id: uid(),
         who,
@@ -2130,6 +2193,7 @@
         paid: false,
         createdAt: new Date().toISOString(),
       });
+    }
     closeDebt();
     await saveUserData();
     render();
@@ -2203,10 +2267,10 @@
       user: { email: user.email, name: user.name },
     };
     const b = new Blob([JSON.stringify(d, null, 2)], {
-        type: "application/json",
-      }),
-      u = URL.createObjectURL(b),
-      a = document.createElement("a");
+      type: "application/json",
+    });
+    const u = URL.createObjectURL(b);
+    const a = document.createElement("a");
     a.href = u;
     a.download = "cuzdanim-" + today() + ".json";
     a.click();
@@ -2228,8 +2292,8 @@
       "tags",
     ];
     const rows = txs.map((tx) => {
-      const w = wallets.find((x) => x.id === tx.walletId),
-        pm = paymentMethods.find((x) => x.id === tx.paymentMethodId);
+      const w = wallets.find((x) => x.id === tx.walletId);
+      const pm = paymentMethods.find((x) => x.id === tx.paymentMethodId);
       return [
         tx.id,
         tx.cur,
@@ -2245,9 +2309,9 @@
       ];
     });
     const csv = [h, ...rows].map((r) => r.join(",")).join("\n");
-    const b = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }),
-      u = URL.createObjectURL(b),
-      a = document.createElement("a");
+    const b = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+    const u = URL.createObjectURL(b);
+    const a = document.createElement("a");
     a.href = u;
     a.download = "cuzdanim-" + today() + ".csv";
     a.click();
@@ -2416,8 +2480,8 @@ ${
 <h2>Cüzdan Bakiyeleri</h2>
 <table><thead><tr><th>Cüzdan</th><th>Tür</th><th style="text-align:right">Bakiye (₺)</th></tr></thead><tbody>${wallets
       .map((w) => {
-        const b = calcWalletBalances(w.id),
-          tot = totalOfBalances(b);
+        const b = calcWalletBalances(w.id);
+        const tot = totalOfBalances(b);
         return `<tr><td>${esc(w.name)}</td><td>${WALLET_TYPES[w.type] || "📦"}</td><td style="text-align:right">${fmt(tot)} ₺</td></tr>`;
       })
       .join("")}</tbody></table>
@@ -2429,14 +2493,13 @@ ${
       w.document.close();
     } else Notify.toast("Popup engellendi, izin ver", "error");
   };
-  // ============ 4B: HAPTIC ============
+
   function haptic(ms = 10) {
     try {
       if (navigator.vibrate) navigator.vibrate(ms);
     } catch (e) {}
   }
 
-  // ============ 4B: SWIPE TO DELETE ============
   function setupSwipeToDelete() {
     let activeWrap = null,
       startX = 0,
@@ -2444,7 +2507,6 @@ ${
       currentX = 0,
       isDragging = false;
     const SWIPE_THRESHOLD = 80;
-
     document.addEventListener(
       "touchstart",
       (e) => {
@@ -2469,24 +2531,18 @@ ${
       },
       { passive: true },
     );
-
     document.addEventListener(
       "touchmove",
       (e) => {
         const wrap = e.target.closest(".tx-wrap");
         if (!wrap || !wrap._txEl) return;
         const touch = e.touches[0];
-        const dx = touch.clientX - startX;
-        const dy = touch.clientY - startY;
-
-        // Yatay hareket dikeyden fazlaysa swipe başlat
-        if (!isDragging && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
+        const dx = touch.clientX - startX,
+          dy = touch.clientY - startY;
+        if (!isDragging && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10)
           isDragging = true;
-        }
-
         if (isDragging) {
           e.preventDefault();
-          // Sola kaydırma: -80px'e kadar
           const offset = Math.max(-SWIPE_THRESHOLD, Math.min(0, dx));
           wrap._txEl.style.transition = "none";
           wrap._txEl.style.transform = `translateX(${offset}px)`;
@@ -2495,21 +2551,16 @@ ${
       },
       { passive: false },
     );
-
     document.addEventListener(
       "touchend",
       (e) => {
         const wrap = e.target.closest(".tx-wrap");
-        if (!wrap || !wrap._txEl) return;
-        if (!isDragging) return;
-
+        if (!wrap || !wrap._txEl || !isDragging) return;
         if (currentX < -SWIPE_THRESHOLD / 2) {
-          // Açık kal
           wrap._txEl.style.transition = "transform .2s";
           wrap._txEl.style.transform = `translateX(-${SWIPE_THRESHOLD}px)`;
           activeWrap = wrap;
         } else {
-          // Kapat
           closeSwipe(wrap);
         }
         isDragging = false;
@@ -2517,14 +2568,11 @@ ${
       },
       { passive: true },
     );
-
     function closeSwipe(wrap) {
       if (!wrap || !wrap._txEl) return;
       wrap._txEl.style.transition = "transform .2s";
       wrap._txEl.style.transform = "translateX(0)";
     }
-
-    // Boşluğa tıklayınca açık swipe'ı kapat
     document.addEventListener(
       "touchstart",
       (e) => {
@@ -2537,16 +2585,14 @@ ${
     );
   }
 
-  // ============ 4B: PULL TO REFRESH ============
   function setupPullToRefresh() {
     let startY = 0,
       pulling = false,
       distance = 0;
-    const MAX_PULL = 120;
-    const THRESHOLD = 80;
+    const MAX_PULL = 120,
+      THRESHOLD = 80;
     const ptr = $("ptr"),
       ptrText = $("ptrText");
-
     document.addEventListener(
       "touchstart",
       (e) => {
@@ -2559,16 +2605,14 @@ ${
       },
       { passive: true },
     );
-
     document.addEventListener(
       "touchmove",
       (e) => {
         if (!pulling) return;
         const dy = e.touches[0].clientY - startY;
         if (dy <= 0) {
-          if (ptr.classList.contains("show")) {
+          if (ptr.classList.contains("show"))
             ptr.classList.remove("show", "spin");
-          }
           return;
         }
         distance = Math.min(MAX_PULL, dy);
@@ -2588,7 +2632,6 @@ ${
       },
       { passive: true },
     );
-
     document.addEventListener(
       "touchend",
       (e) => {
@@ -2624,36 +2667,17 @@ ${
     );
   }
 
-  // ============ 4B: SKELETON LOADING ============
   function showSkeleton() {
     const el = $("page-anasayfa");
     if (!el) return;
-    const orig = el.innerHTML;
-    el.dataset._orig = orig;
-    el.innerHTML = `
-<div class="skeleton-box sk-hero"></div>
-<div class="card">
-<div class="skeleton-box sk-line" style="margin-bottom:12px"></div>
-<div class="skeleton-box sk-row"></div>
-<div class="skeleton-box sk-row"></div>
-<div class="skeleton-box sk-row"></div>
-</div>
-<div class="card">
-<div class="skeleton-box sk-line"></div>
-</div>
-`;
+    el.style.opacity = "0.3";
+    el.style.transition = "opacity 0.2s";
     setTimeout(() => {
-      if (el.dataset._orig) {
-        el.innerHTML = el.dataset._orig;
-        delete el.dataset._orig;
-        render();
-      }
-    }, 450);
+      el.style.opacity = "1";
+    }, 350);
   }
 
-  // ============ 4B: KEYBOARD NAV ============
   function setupKeyboard() {
-    // Alt navigasyon için sayı kısayolları (1-4)
     document.addEventListener("keydown", (e) => {
       if (
         e.target.tagName === "INPUT" ||
@@ -2668,7 +2692,6 @@ ${
     });
   }
 
-  // ============ 4B: SETUP GESTURES ============
   function setupGestures() {
     setupSwipeToDelete();
     setupPullToRefresh();
@@ -2681,5 +2704,6 @@ ${
       await saveUserData();
     });
   };
+
   init();
 })();
